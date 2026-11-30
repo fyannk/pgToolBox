@@ -5,6 +5,6 @@ module github.com/fyannk/pgToolBox/pkg/evidence
 // html/template, crypto/tls, net/http, encoding/asn1), but a floor cannot
 // keep builds clear of advisories published since. The pinned toolchain
 // does that: CI builds and runs govulncheck at it, never at the floor.
-go 1.26.6
+go 1.26.10
 
 toolchain go1.27.4
