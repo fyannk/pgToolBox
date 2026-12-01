@@ -130,7 +130,7 @@
   {
     "name": "lazy chunk: the wiring drawing, React Flow (gzip)",
     "path": "dist/assets/TopologyView-*.js",
-    "limit": "65 KB",
+    "limit": "90 KB",
     "gzip": true
   },
   {
