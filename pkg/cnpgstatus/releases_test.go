@@ -32,6 +32,7 @@ type verifiedRelease struct {
 var verifiedReleases = []verifiedRelease{
 	{minor: Minor130, tag: "1.30.0"},
 	{minor: Minor130, tag: "1.30.1", election: true},
+	{minor: Minor130, tag: "1.30.2", election: true},
 }
 
 // VerifiedReleaseTags are verifiedReleases' tags, oldest first, for the

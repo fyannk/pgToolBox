@@ -18,7 +18,7 @@
 //
 // Every string here was read out of the operator's own source, and
 // every rule is pinned to the span of releases that reading was
-// actually performed against — currently 1.30.0 and 1.30.1, the one
+// actually performed against — currently 1.30.0, 1.30.1 and 1.30.2, the one
 // minor this console supports (CloudNativePG 1.30 and later; 1.29 was
 // dropped on 2026-11-06, after its upstream end of life). The pin is the
 // claim's scope: a rule pinned supported was verified verbatim in every
@@ -60,7 +60,7 @@ func Rules() []diagnose.Rule {
 // (make verify-pins) fetches each tree and greps every pinned rule's
 // strings in it; widening a span means adding the release here and
 // letting that check pass, not trusting that nothing moved.
-var VerifiedReleases = []string{"1.30.0", "1.30.1"}
+var VerifiedReleases = []string{"1.30.0", "1.30.1", "1.30.2"}
 
 // VerifiedReviewBy is the date by which this list stops being safe to
 // leave alone. Pin verification proves the strings still say what the
@@ -71,9 +71,9 @@ var VerifiedReleases = []string{"1.30.0", "1.30.1"}
 // a plain go test only logs it) until someone checks what CloudNativePG has
 // shipped since — and either verifies it and widens the spans, or moves
 // the date on having looked.
-const VerifiedReviewBy = "2026-11-30"
+const VerifiedReviewBy = "2026-12-31"
 
-// supported is the verified span: 1.30.0 and 1.30.1, the minor this
+// supported is the verified span: 1.30.0, 1.30.1 and 1.30.2, the minor this
 // console supports. The lower bound is the support floor (an operator
 // older than 1.30 answers "does not apply"); the upper bound is the next
 // minor, which widens only when its tree is verified.

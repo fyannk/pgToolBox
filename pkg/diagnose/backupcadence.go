@@ -159,7 +159,7 @@ func countRecentBackups(catalog observe.BackupsSnapshot, schedule string, now ti
 
 // cronModule is the cron library, at the exact version, that
 // CloudNativePG validates and runs ScheduledBackup schedules with: its
-// go.mod requires it on every verified release (1.30.0, 1.30.1) and
+// go.mod requires it on every verified release (1.30.0, 1.30.1, 1.30.2) and
 // internal/controller/scheduledbackup_controller.go and
 // internal/webhook/v1/scheduledbackup_webhook.go call its cron.Parse.
 // The console imports the same version, so a schedule reads here exactly

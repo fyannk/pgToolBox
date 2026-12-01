@@ -54,7 +54,8 @@ const (
 // set it to `git rev-parse --short` of the tagged commit
 // (.github/workflows/release-publish.yml v1.30.0:158-165). Full hashes
 // from `git rev-parse <tag>^{commit}` in the upstream checkout
-// (2026-11-06). The 1.29 hashes stay although 1.29 is below the support
+// (2026-11-06; 1.30.2's from the tag and the module proxy's origin on
+// 2026-12-01). The 1.29 hashes stay although 1.29 is below the support
 // floor: an operator that old is then named as such (its minor has no
 // table, every per-minor answer is "not known") rather than guessed.
 var releaseCommits = []struct{ commit, version string }{
@@ -64,6 +65,7 @@ var releaseCommits = []struct{ commit, version string }{
 	{"6887f9aeb7ec159ed4a7e5fce28441aafd26317c", "1.29.3"},
 	{"4b5e244a7d031f67e025c83c1555e7726ecbbfa1", "1.30.0"},
 	{"2a35abb4628f209d149825ef3c38011e0701ff2f", "1.30.1"},
+	{"30cca36d32328a78dc96c51db966ce629d5b72db", "1.30.2"},
 }
 
 // operatorVersionAnnotation is utils.OperatorVersionAnnotationName
