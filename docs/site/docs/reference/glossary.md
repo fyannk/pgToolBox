@@ -53,8 +53,8 @@ others only for the Cluster's minor or its configuration. See
 
 ### Catalog pin
 
-The CloudNativePG releases a diagnostics rule was verified against: **1.30.0 and
-1.30.1**. On any other release a pinned rule answers *does not apply*. The
+The CloudNativePG releases a diagnostics rule was verified against: **1.30.0, 1.30.1 and
+1.30.2**. On any other release a pinned rule answers *does not apply*. The
 diagnostics view lists the pins and the one applied to the Cluster (`catalogPins`,
 `applied`). Versions are observed, never configured. See
 [Version pins](../guides/diagnostics.md#version-pins).
