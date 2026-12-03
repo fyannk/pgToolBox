@@ -12,11 +12,12 @@ strictDepBuilds: true
 allowBuilds:
   esbuild: false
 
-# GHSA-g3hv-75wg-m249 (minimatch globparts amplification) is fixed in 11.0.1;
+# GHSA-g3hv-75wg-m249 (minimatch globparts amplification) is fixed in 11.0.1,
+# GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 in 11.0.8;
 # glob 13, under Storybook's react-docgen plugin, still asks for ^10. Drop
 # this when Storybook's dependency tree reaches minimatch 11 by itself.
 overrides:
-  "minimatch@>=7 <11.0.1": 11.0.4
+  "minimatch@>=7 <11.0.9": 11.0.9
   # GHSA-3g3m-2fjr-6pw4 (glob AbortSignal bypass) is fixed in 14.0.2, and
   # GHSA-qxr8-q827-836c (ignore patterns without braceExpandMax) in 14.0.6.
   "glob@>=9 <14.0.6": 14.0.6
