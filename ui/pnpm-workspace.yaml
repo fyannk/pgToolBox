@@ -6,10 +6,10 @@ packages:
 # A release must be a week old before it can be installed, and no
 # dependency runs an install script unless it is listed here.
 minimumReleaseAge: 10080
-# Owner's go on 2026-12-04 to take the cross-spawn fix (GHSA-ghv9-86vm-4v8m,
-# GHSA-m6qr-m48x-3xhh) a day before it clears the cooldown; delete from 2026-12-06.
+# Owner's go on 2026-12-07 to take the minimatch fix (GHSA-3924-r96c-gp9w)
+# half a day before it clears the cooldown; delete from 2026-12-08.
 minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
+  - minimatch@11.0.10
 strictDepBuilds: true
 # esbuild's postinstall only re-verifies the platform binary that its optional
 # dependency already installed; denied, nothing else runs at install time.
@@ -17,11 +17,11 @@ allowBuilds:
   esbuild: false
 
 # GHSA-g3hv-75wg-m249 (minimatch globparts amplification) is fixed in 11.0.1,
-# GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 in 11.0.8;
+# GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 in 11.0.8, GHSA-3924-r96c-gp9w in 11.0.10;
 # glob 13, under Storybook's react-docgen plugin, still asks for ^10. Drop
 # this when Storybook's dependency tree reaches minimatch 11 by itself.
 overrides:
-  "minimatch@>=7 <11.0.9": 11.0.9
+  "minimatch@>=7 <11.0.10": 11.0.10
   # GHSA-3g3m-2fjr-6pw4 (glob AbortSignal bypass) is fixed in 14.0.2, and
   # GHSA-qxr8-q827-836c (ignore patterns without braceExpandMax) in 14.0.6.
   "glob@>=9 <14.0.6": 14.0.6
