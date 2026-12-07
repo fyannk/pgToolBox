@@ -73,14 +73,14 @@ jobs:
           tools: go
           go-cache: "true"
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
           config-file: ./.github/codeql/codeql-config.yml
       - name: Analyze
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:${{ matrix.language }}"
 
@@ -119,13 +119,13 @@ jobs:
               --output "results/govulncheck-${module}.envelope.json"
           done
       - name: Upload to code scanning (root module)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/govulncheck-root.sarif
           category: govulncheck-root
       - name: Upload to code scanning (pkg/evidence)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/govulncheck-evidence.sarif
@@ -169,7 +169,7 @@ jobs:
             --input results/osv-scanner.json --tool-mise aqua:google/osv-scanner \
             --output results/osv-scanner.envelope.json
       - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/osv-scanner.sarif
@@ -274,7 +274,7 @@ jobs:
             --input "results/grype-${NAME}.json" --target "${NAME}" --tool-mise aqua:anchore/grype \
             --output "results/grype-${NAME}.envelope.json"
       - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/grype-${{ env.NAME }}.sarif
@@ -365,7 +365,7 @@ jobs:
             --input results/gitleaks.sarif --tool-mise aqua:gitleaks/gitleaks \
             --output results/gitleaks.envelope.json
       - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/gitleaks.sarif
@@ -415,13 +415,13 @@ jobs:
               --output "results/gosec-${module}.envelope.json"
           done
       - name: Upload to code scanning (root module)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/gosec-root.sarif
           category: gosec-root
       - name: Upload to code scanning (pkg/evidence)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/gosec-evidence.sarif
@@ -463,7 +463,7 @@ jobs:
             --input results/zizmor.sarif --tool-mise zizmor \
             --output results/zizmor.envelope.json
       - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/zizmor.sarif
@@ -506,13 +506,13 @@ jobs:
               --output "results/kube-linter-${chart}.envelope.json"
           done
       - name: Upload to code scanning (pgtoolbox chart)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/kube-linter-pgtoolbox.sarif
           category: kube-linter-pgtoolbox
       - name: Upload to code scanning (pgtools chart)
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         continue-on-error: ${{ github.event_name == 'pull_request' }} # a fork's token cannot upload
         with:
           sarif_file: results/kube-linter-pgtools.sarif
