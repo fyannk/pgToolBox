@@ -6,10 +6,6 @@ packages:
 # A release must be a week old before it can be installed, and no
 # dependency runs an install script unless it is listed here.
 minimumReleaseAge: 10080
-# Owner's go on 2026-12-07 to take the minimatch fix (GHSA-3924-r96c-gp9w)
-# half a day before it clears the cooldown; delete from 2026-12-08.
-minimumReleaseAgeExclude:
-  - minimatch@11.0.10
 strictDepBuilds: true
 # esbuild's postinstall only re-verifies the platform binary that its optional
 # dependency already installed; denied, nothing else runs at install time.
