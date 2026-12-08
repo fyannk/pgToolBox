@@ -130,7 +130,10 @@ updates:
       prefix: "build(deps)"
     ignore:
       # Versioned with @playwright/test (the `playwright` npm group); a lone
-      # image bump fails hack/check-toolchain.sh and the baselines.
+      # image bump fails hack/check-toolchain.sh and the baselines. Dependabot
+      # names this image "playwright", without the registry (PR #227 got
+      # through on the registry-qualified name alone); keep both.
+      - dependency-name: "playwright"
       - dependency-name: "mcr.microsoft.com/playwright"
       # The Go and Node builders are the mise.toml pins (hack/check-toolchain.sh
       # fails on any other tag); the quarterly toolchain day bumps both together.
