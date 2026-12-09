@@ -6,12 +6,6 @@ packages:
 # A release must be a week old before it can be installed, and no
 # dependency runs an install script unless it is listed here.
 minimumReleaseAge: 10080
-# Owner's go on 2026-12-08 to take Playwright 1.65.2 with its e2e image
-# (PR 227) half a day before it clears the cooldown; delete from 2026-12-09.
-minimumReleaseAgeExclude:
-  - playwright@1.65.2
-  - playwright-core@1.65.2
-  - "@playwright/test@1.65.2"
 strictDepBuilds: true
 # esbuild's postinstall only re-verifies the platform binary that its optional
 # dependency already installed; denied, nothing else runs at install time.
