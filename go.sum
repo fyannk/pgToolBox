@@ -106,8 +106,8 @@ github.com/cloudnative-pg/api v1.30.0 h1:L8hnvV/tPEQA1xYEi41FUBFA7FUNVGju8+SlgFl
 github.com/cloudnative-pg/api v1.30.0/go.mod h1:XrKBbOWObL33si0FNuwX4uHNf5JShiZyOUqd6LxbJQo=
 github.com/cloudnative-pg/barman-cloud v0.7.0 h1:F6U2qNzucaHss4pZbznOZ1ZdVVubRgpCI0iEcuO3IK4=
 github.com/cloudnative-pg/barman-cloud v0.7.0/go.mod h1:PVldcjsh/1VCS18Ka7w0dqXEx6tAyXzW+BnuvYLaulY=
-github.com/cloudnative-pg/machinery v0.7.0 h1:jj7f+yHnj232Qs6MdO/SFLPsecB8DRi/t6hF7ZASXOk=
-github.com/cloudnative-pg/machinery v0.7.0/go.mod h1:Vg9aWuAY9uu2hbst7yJ2YjBO4Xurw31oIwU7qHo32bI=
+github.com/cloudnative-pg/machinery v0.7.1 h1:vEeUhoLVwl0Z7Sl+TItNFuL/zktSQC30Q1O2AEQ4TV4=
+github.com/cloudnative-pg/machinery v0.7.1/go.mod h1:4oKdrhmnPAh2UBAgy4nUDXtWGLD0uAp3xcJ8uEn8wIE=
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 h1:aBangftG7EVZoUb69Os8IaYg++6uMOdKK83QtkkvJik=
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2/go.mod h1:qwXFYgsP6T7XnJtbKlf1HP8AjxZZyzxMmc+Lq5GjlU4=
 github.com/coreos/go-oidc/v3 v3.21.0 h1:wZo4Q9Pum8dYEj0eMUPrqR+kvuGkeUplbLpNCkBqoWM=

@@ -25,7 +25,7 @@ require (
 	github.com/aws/smithy-go v1.28.11
 	github.com/cloudnative-pg/api v1.30.0
 	github.com/cloudnative-pg/barman-cloud v0.7.0
-	github.com/cloudnative-pg/machinery v0.7.0
+	github.com/cloudnative-pg/machinery v0.7.1
 	github.com/coreos/go-oidc/v3 v3.21.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/fsnotify/fsnotify v1.10.1
