@@ -50,7 +50,8 @@
     "ws@>=8 <8.23.0": "8.23.0",
     "tar": "8.0.4",
     "cross-spawn@>=7 <7.1.2": "7.1.2",
-    "cross-spawn@>=6 <6.0.10": "6.0.10"
+    "cross-spawn@>=6 <6.0.10": "6.0.10",
+    "css-what@<8.1.0": "8.1.0"
   },
   "devDependencies": {
     "@kinvolk/headlamp-plugin": "0.14.0"
