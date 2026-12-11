@@ -7,4 +7,4 @@ module github.com/fyannk/pgToolBox/pkg/evidence
 // does that: CI builds and runs govulncheck at it, never at the floor.
 go 1.26.10
 
-toolchain go1.27.4
+toolchain go1.27.5
