@@ -117,6 +117,8 @@ jobs:
               --input "results/govulncheck-${module}.json" --target "${target}" \
               --tool-mise go:golang.org/x/vuln/cmd/govulncheck \
               --output "results/govulncheck-${module}.envelope.json"
+            # The upload refuses a SARIF whose result repeats a call stack.
+            python3 hack/security_report.py sarif-dedupe --input "results/govulncheck-${module}.sarif"
           done
       - name: Upload to code scanning (root module)
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -131,6 +133,8 @@ jobs:
           sarif_file: results/govulncheck-evidence.sarif
           category: govulncheck-evidence
       - name: Keep the result
+        # Also when an upload to code scanning fails: the gate reads the envelopes.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: result-govulncheck

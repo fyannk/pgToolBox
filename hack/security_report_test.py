@@ -155,6 +155,22 @@ class Results(unittest.TestCase):
                 self.assertEqual(json.load(handle)["schema"], sr.RESULTS_SCHEMA)
 
 
+class SarifDedupe(unittest.TestCase):
+    def test_duplicate_stacks_are_dropped_in_order(self):
+        a = {"message": {"text": "a"}, "frames": [{"location": {"logicalLocations": [{"fullyQualifiedName": "f"}]}}]}
+        b = {"message": {"text": "b"}, "frames": []}
+        doc = {"runs": [{"results": [{"ruleId": "GO-1", "stacks": [a, b, dict(a), b]}, {"ruleId": "GO-2"}]}]}
+        self.assertEqual(sr.dedupe_sarif(doc), 2)
+        self.assertEqual(doc["runs"][0]["results"][0]["stacks"], [a, b])
+        self.assertNotIn("stacks", doc["runs"][0]["results"][1])
+
+    def test_nothing_else_changes(self):
+        doc = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "govulncheck"}}, "results": [{"ruleId": "GO-1", "stacks": [{"frames": []}]}]}]}
+        before = json.dumps(doc, sort_keys=True)
+        self.assertEqual(sr.dedupe_sarif(doc), 0)
+        self.assertEqual(json.dumps(doc, sort_keys=True), before)
+
+
 class Readers(unittest.TestCase):
     def test_osv_severity_and_fix(self):
         doc = {"results": [{"source": {"path": "ui/pnpm-lock.yaml"}, "packages": [{
