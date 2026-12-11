@@ -754,6 +754,36 @@ def write_json(path, doc):
         handle.write("\n")
 
 
+def dedupe_sarif(doc):
+    """Drop repeated entries of each result's stacks, which the code-scanning
+    upload rejects as "contains duplicate item" (govulncheck can emit the same
+    call stack twice). Order is kept; returns how many were dropped."""
+    dropped = 0
+    for run in doc.get("runs") or []:
+        for result in run.get("results") or []:
+            stacks = result.get("stacks")
+            if not isinstance(stacks, list):
+                continue
+            seen, kept = set(), []
+            for stack in stacks:
+                key = json.dumps(stack, sort_keys=True)
+                if key in seen:
+                    dropped += 1
+                    continue
+                seen.add(key)
+                kept.append(stack)
+            result["stacks"] = kept
+    return dropped
+
+
+def cmd_sarif_dedupe(args):
+    with open(args.input, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    dropped = dedupe_sarif(doc)
+    write_json(args.output or args.input, doc)
+    print(f"{args.input}: dropped {dropped} duplicate stack(s)")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -810,6 +840,11 @@ def build_parser():
     p.add_argument("--scorecard")
     p.add_argument("--accepted", help="hack/security-accepted.txt")
     p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("sarif-dedupe", help="drop duplicate stacks before a code-scanning upload")
+    p.add_argument("--input", required=True)
+    p.add_argument("--output", help="defaults to rewriting --input")
+    p.set_defaults(func=cmd_sarif_dedupe)
     return parser
 
 

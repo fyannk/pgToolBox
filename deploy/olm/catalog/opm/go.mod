@@ -2,7 +2,7 @@ module github.com/fyannk/pgToolBox/deploy/olm/catalog/opm
 
 go 1.26.6
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/grpc-ecosystem/grpc-health-probe v0.4.63
