@@ -34,6 +34,423 @@ import { apiFetch } from '../../../fetcher.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const createEventStream = <T>(
+  initialResponse: Response,
+  fetchFn: (url: string, init?: RequestInit) => Promise<Response>,
+  url: string,
+  init: RequestInit,
+  sseOptions?: {
+    retryDelay?: number | undefined;
+    maxRetryDelay?: number | undefined;
+    reconnect?: boolean | undefined;
+  },
+  reviver?: (key: string, value: unknown) => unknown,
+  isNoContentStatus?: (status: number) => boolean,
+  parseModes:
+    | 'json'
+    | 'text'
+    | 'auto'
+    | Partial<Record<string, 'json' | 'text' | 'auto'>> = 'json',
+  transformEvent?: (data: T) => T,
+): AsyncIterable<T> => ({
+  async *[Symbol.asyncIterator]() {
+    const g = globalThis as unknown as {
+      TextDecoder: new () => {
+        decode(input?: Uint8Array, options?: { stream?: boolean }): string;
+      };
+      TextEncoder: new () => {
+        encode(input?: string): Uint8Array;
+      };
+      setTimeout: (cb: () => void, ms: number) => unknown;
+      clearTimeout: (id: unknown) => void;
+    };
+    const MAX_SSE_BUFFER_SIZE = 16 * 1024 * 1024;
+    const signal =
+      (
+        init as {
+          signal?: {
+            readonly aborted: boolean;
+            addEventListener(
+              type: 'abort',
+              listener: () => void,
+              options?: { once?: boolean },
+            ): void;
+            removeEventListener(type: 'abort', listener: () => void): void;
+          } | null;
+        }
+      ).signal ?? undefined;
+    const initialStatus = initialResponse.status;
+    const statusKey = String(initialStatus);
+    const parseMode =
+      typeof parseModes === 'string'
+        ? parseModes
+        : (parseModes[statusKey] ??
+          parseModes[`${statusKey.charAt(0)}XX`] ??
+          'auto');
+    const method = (init.method ?? 'GET').toUpperCase();
+    // A stream body is consumed by the first request and cannot be resent.
+    const hasStreamBody =
+      typeof (init.body as { getReader?: unknown } | null | undefined)
+        ?.getReader === 'function';
+    const canReconnect =
+      !hasStreamBody &&
+      (sseOptions?.reconnect ?? (method !== 'POST' && method !== 'PATCH'));
+    // Timers treat delays above 2^31 - 1 ms as 1 ms.
+    const maxDelay = Math.min(
+      2147483647,
+      Math.max(0, sseOptions?.maxRetryDelay ?? 30000),
+    );
+    let baseDelay = Math.max(0, sseOptions?.retryDelay ?? 3000);
+    let currentDelay = Math.min(baseDelay, maxDelay);
+    let lastEventId = '';
+    let lastEventIdBuffer = '';
+    let hasServerEventId = false;
+    let hasServerEventIdBuffer = false;
+    let res: Response | undefined = initialResponse;
+    let isInitial = true;
+
+    const cancelBody = (response: Response) => {
+      const body = (
+        response as { body?: { cancel?(): Promise<unknown> } | null }
+      ).body;
+      void body?.cancel?.().catch(() => {});
+    };
+
+    if (signal?.aborted) {
+      cancelBody(res);
+      return;
+    }
+
+    const waitDelay = (ms: number) =>
+      new Promise<boolean>((resolve) => {
+        if (signal?.aborted) {
+          resolve(false);
+          return;
+        }
+        const onAbort = () => {
+          g.clearTimeout(timer);
+          resolve(false);
+        };
+        const timer = g.setTimeout(() => {
+          signal?.removeEventListener('abort', onAbort);
+          resolve(true);
+        }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+      });
+
+    const mergeLastEventId = (
+      headers: RequestInit['headers'],
+      id: string,
+    ): NonNullable<RequestInit['headers']> => {
+      const entries: [string, string][] = [];
+      if (headers) {
+        const raw =
+          headers instanceof Headers
+            ? headers.entries()
+            : Symbol.iterator in headers
+              ? Array.from(
+                  headers as Iterable<Iterable<string>>,
+                  (entry) => Array.from(entry) as [string, string],
+                )
+              : Object.entries(headers as Record<string, string>);
+        for (const [k, v] of raw) {
+          if (k.toLowerCase() !== 'last-event-id') entries.push([k, v]);
+        }
+      }
+      if (id) {
+        const encodedId = Array.from(
+          new g.TextEncoder().encode(id),
+          (byte) => String.fromCharCode(byte),
+        ).join('');
+        entries.push(['Last-Event-ID', encodedId]);
+      }
+      return Object.fromEntries(entries) as NonNullable<RequestInit['headers']>;
+    };
+
+    while (!signal?.aborted) {
+      if (!res) {
+        if (!canReconnect) return;
+        const shouldContinue = await waitDelay(currentDelay);
+        if (!shouldContinue || signal?.aborted) return;
+        const reconnectInit: RequestInit =
+          lastEventId || hasServerEventId
+            ? { ...init, headers: mergeLastEventId(init.headers, lastEventId) }
+            : init;
+        try {
+          res = await fetchFn(url, reconnectInit);
+        } catch (err) {
+          if (signal?.aborted) return;
+          if (
+            (err as { orvalSseFatal?: unknown } | null)?.orvalSseFatal === true
+          ) {
+            throw err;
+          }
+          currentDelay = Math.min(currentDelay * 2, maxDelay);
+          continue;
+        }
+      }
+
+      const wasInitial = isInitial;
+      isInitial = false;
+      if (res.status === 204 || isNoContentStatus?.(res.status)) {
+        cancelBody(res);
+        return;
+      }
+      if (!res.ok) {
+        const status = res.status;
+        cancelBody(res);
+        res = undefined;
+        if (
+          wasInitial ||
+          (status >= 400 && status < 500 && status !== 408 && status !== 429)
+        ) {
+          return;
+        }
+        currentDelay = Math.min(currentDelay * 2, maxDelay);
+        continue;
+      }
+      if (!wasInitial && res.status !== initialStatus) {
+        cancelBody(res);
+        return;
+      }
+
+      const mediaType =
+        res.headers
+          .get('content-type')
+          ?.split(';', 1)[0]
+          ?.trim()
+          .toLowerCase() ?? '';
+      if (mediaType !== 'text/event-stream') {
+        cancelBody(res);
+        return;
+      }
+
+      const body = (
+        res as {
+          body?: {
+            getReader(): {
+              read(): Promise<{ done: boolean; value?: Uint8Array }>;
+              cancel(): Promise<unknown>;
+              releaseLock(): void;
+            };
+          } | null;
+        }
+      ).body;
+      res = undefined;
+      if (!body) {
+        if (!wasInitial) currentDelay = Math.min(currentDelay * 2, maxDelay);
+        continue;
+      }
+
+      lastEventIdBuffer = lastEventId;
+      hasServerEventIdBuffer = hasServerEventId;
+      const reader = body.getReader();
+      const decoder = new g.TextDecoder();
+      let lineParts: string[] = [];
+      let lineLength = 0;
+      let isFirstChunk = true;
+      let skipLeadingLf = false;
+      let dataLines: string[] = [];
+      let dataLength = 0;
+      let eventType = '';
+      let receivedEvent = false;
+      let receivedRetry = false;
+      let streamDone = false;
+      let isFatal = false;
+
+      const onAbortRead = () => {
+        void reader.cancel().catch(() => {});
+      };
+      signal?.addEventListener('abort', onAbortRead, { once: true });
+
+      const dispatchEvent = (): { data: string; event: string } | undefined => {
+        if (hasServerEventIdBuffer) {
+          lastEventId = lastEventIdBuffer;
+          hasServerEventId = true;
+        }
+        const type = eventType || 'message';
+        eventType = '';
+        if (dataLines.length === 0) return undefined;
+        const data = dataLines.join('\n');
+        dataLines = [];
+        dataLength = 0;
+        if (data === '' && parseMode === 'json') return undefined;
+        return { data, event: type };
+      };
+
+      const processLine = (
+        line: string,
+      ): { data: string; event: string } | undefined => {
+        if (line === '') return dispatchEvent();
+        if (line.startsWith(':')) return undefined;
+        const colonIdx = line.indexOf(':');
+        const field = colonIdx === -1 ? line : line.slice(0, colonIdx);
+        let value = colonIdx === -1 ? '' : line.slice(colonIdx + 1);
+        if (value.startsWith(' ')) value = value.slice(1);
+        if (field === 'data') {
+          dataLength += (dataLines.length > 0 ? 1 : 0) + value.length;
+          if (dataLength > MAX_SSE_BUFFER_SIZE) {
+            isFatal = true;
+            throw new globalThis.Error('SSE event data buffer limit exceeded');
+          }
+          dataLines.push(value);
+        } else if (field === 'event') {
+          eventType = value;
+        } else if (field === 'id') {
+          if (!value.includes('\0')) {
+            lastEventIdBuffer = value;
+            hasServerEventIdBuffer = true;
+          }
+        } else if (field === 'retry') {
+          if (/^\d+$/.test(value)) {
+            baseDelay = Number(value);
+            currentDelay = Math.min(baseDelay, maxDelay);
+            receivedRetry = true;
+          }
+        }
+        return undefined;
+      };
+
+      try {
+        while (!signal?.aborted) {
+          const { done, value } = await reader.read();
+          if (signal?.aborted) return;
+          if (done) {
+            streamDone = true;
+            break;
+          }
+          let text = decoder.decode(value, { stream: true });
+          if (text.length === 0) continue;
+          if (isFirstChunk) {
+            isFirstChunk = false;
+            if (text.startsWith('\uFEFF')) text = text.slice(1);
+            if (text.length === 0) continue;
+          }
+          let start = 0;
+          if (skipLeadingLf) {
+            skipLeadingLf = false;
+            if (text.charCodeAt(0) === 10) start = 1;
+          }
+          for (let i = start; i < text.length; i++) {
+            const code = text.charCodeAt(i);
+            if (code === 13 || code === 10) {
+              if (lineLength + (i - start) > MAX_SSE_BUFFER_SIZE) {
+                isFatal = true;
+                throw new globalThis.Error('SSE line buffer limit exceeded');
+              }
+              if (i > start) lineParts.push(text.slice(start, i));
+              const line =
+                lineParts.length === 0
+                  ? ''
+                  : lineParts.length === 1
+                    ? (lineParts[0] ?? '')
+                    : lineParts.join('');
+              lineParts = [];
+              lineLength = 0;
+              if (code === 13) {
+                if (i + 1 < text.length) {
+                  if (text.charCodeAt(i + 1) === 10) i++;
+                } else {
+                  skipLeadingLf = true;
+                }
+              }
+              start = i + 1;
+              const event = processLine(line);
+              if (event) {
+                receivedEvent = true;
+                currentDelay = Math.min(baseDelay, maxDelay);
+                let parsed: T;
+                if (parseMode === 'text') {
+                  parsed = event.data as T;
+                } else {
+                  // The reviver only runs once the text is valid JSON, so
+                  // an error after it was called is fatal even in auto mode.
+                  let reviverCalled = false;
+                  try {
+                    parsed = JSON.parse(
+                      event.data,
+                      reviver
+                        ? function (this: unknown, key: string, value: unknown) {
+                            reviverCalled = true;
+                            return reviver.call(this, key, value);
+                          }
+                        : undefined,
+                    ) as T;
+                  } catch (err) {
+                    if (parseMode === 'auto' && !reviverCalled) {
+                      parsed = event.data as T;
+                    } else {
+                      isFatal = true;
+                      throw err;
+                    }
+                  }
+                }
+                if (transformEvent) {
+                  try {
+                    parsed = transformEvent(parsed);
+                  } catch (err) {
+                    isFatal = true;
+                    throw err;
+                  }
+                }
+                yield parsed;
+                if (signal?.aborted) return;
+              }
+            }
+          }
+          if (start < text.length) {
+            lineLength += text.length - start;
+            if (lineLength > MAX_SSE_BUFFER_SIZE) {
+              isFatal = true;
+              throw new globalThis.Error('SSE line buffer limit exceeded');
+            }
+            lineParts.push(start === 0 ? text : text.slice(start));
+          }
+        }
+      } catch (err) {
+        if (isFatal) throw err;
+        if (signal?.aborted) return;
+        if (!canReconnect) throw err;
+      } finally {
+        signal?.removeEventListener('abort', onAbortRead);
+        if (!streamDone) {
+          try {
+            await reader.cancel();
+          } catch {
+            // ignore cancel errors
+          }
+        }
+        reader.releaseLock();
+      }
+
+      if (signal?.aborted) return;
+      if (!wasInitial && !receivedEvent && !receivedRetry) {
+        currentDelay = Math.min(currentDelay * 2, maxDelay);
+      }
+    }
+  },
+});
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -219,122 +636,55 @@ export const getStreamLogsUrl = (namespace: string,
 export const streamLogs = async (namespace: string,
     name: string,
     pod: string,
-    params?: StreamLogsParams, options?: Parameters<typeof apiFetch>[1]): Promise<StreamLogs200Item[]> => {
+    params?: StreamLogsParams, options?: Parameters<typeof apiFetch>[1] & { retryDelay?: number; maxRetryDelay?: number; reconnect?: boolean }): Promise<AsyncIterable<StreamLogs200Item[]>> => {
 
-  return apiFetch<StreamLogs200Item[]>(getStreamLogsUrl(namespace,name,pod,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getStreamLogsQueryKey = (namespace: string,
-    name: string,
-    pod: string,
-    params?: StreamLogsParams,) => {
-    return [
-    `/api/v1/namespaces/${namespace}/clusters/${name}/instances/${pod}/logs/stream`, ...(params ? [params] : [])
-    ] as const;
+  const { retryDelay: _sseRetryDelay, maxRetryDelay: _sseMaxRetryDelay, reconnect: _sseReconnect, ..._sseFetchOptions } = options ?? {};
+  const _sseFetch = async (url: string, init?: globalThis.RequestInit): Promise<Response> => {
+    const _sseResponse = await apiFetch<Response>(url, (init ?? {}) as unknown as NonNullable<Parameters<typeof apiFetch>[1]>);
+    if (
+      typeof (_sseResponse as { status?: unknown } | null)?.status !== 'number' ||
+      typeof (_sseResponse as { headers?: { get?: unknown } } | null)?.headers?.get !== 'function' ||
+      typeof (_sseResponse as { text?: unknown } | null)?.text !== 'function' ||
+      (_sseResponse as { bodyUsed?: unknown } | null)?.bodyUsed === true ||
+      (_sseResponse as { body?: { locked?: unknown } | null } | null)?.body?.locked === true
+    ) {
+      throw Object.assign(new TypeError("apiFetch must resolve to the raw Response for a text/event-stream operation"), { orvalSseFatal: true });
     }
+    return _sseResponse;
+  };
+  const _sseUrl = getStreamLogsUrl(namespace,name,pod,params);
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ..._sseFetchOptions,
+    method: 'GET',
+    headers: getHeaders({ Accept: 'text/event-stream' }, _sseFetchOptions?.headers)
 
-
-export const getStreamLogsQueryOptions = <TData = Awaited<ReturnType<typeof streamLogs>>, TError = ErrorModel>(namespace: string,
-    name: string,
-    pod: string,
-    params?: StreamLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStreamLogsQueryKey(namespace,name,pod,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamLogs>>> = ({ signal }) => streamLogs(namespace,name,pod,params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined && pod !== null && pod !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+  };
+  const _sseInit = requestInit as unknown as globalThis.RequestInit;
+  const res = await _sseFetch(_sseUrl, _sseInit);
+  if (!res.ok) {
+    const errorBody = [204, 205, 304].includes(res.status) ? null : await res.text();
+    const errorMediaType = res.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+    const isJsonError = errorMediaType === 'application/json' || errorMediaType.endsWith('+json') || errorMediaType === 'application/x-ndjson' || errorMediaType === 'application/nd-json';
+    let errorData: unknown = {};
+    if (errorBody) {
+      if (isJsonError) {
+        try {
+          errorData = JSON.parse(errorBody);
+        } catch {
+          errorData = errorBody;
+        }
+      } else {
+        errorData = errorBody;
+      }
+    }
+    const err: globalThis.Error & {info?: unknown, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    err.info = errorData;
+    throw err;
+  }
+  const _sseStream = createEventStream<StreamLogs200Item[]>(res, _sseFetch, _sseUrl, _sseInit, { retryDelay: _sseRetryDelay, maxRetryDelay: _sseMaxRetryDelay, reconnect: _sseReconnect });
+  return _sseStream;
 }
-
-export type StreamLogsQueryResult = NonNullable<Awaited<ReturnType<typeof streamLogs>>>
-export type StreamLogsQueryError = ErrorModel
-
-
-/**
- * Server-sent events: line {at, text}, end {reason}; gap {at, reason} is reserved for lines known to be missed (draw a marker, never join across it); heartbeat {serverTime} every 15 s, so a client can tell a quiet log from a dead stream. Starts with the last 100 lines. The stream ends when the session ends or is revoked, when your pods/log access is withdrawn (checked every 30 s), after an hour, or when the container stops. A refusal (403, 501, 404) is sent as a single end event with the reason.
- * @summary Follow an instance's log
- */
-export function useStreamLogs<TData = Awaited<ReturnType<typeof streamLogs>>, TError = ErrorModel>(
- namespace: string,
-    name: string,
-    pod: string,
-    params: undefined |  StreamLogsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof streamLogs>>,
-          TError,
-          Awaited<ReturnType<typeof streamLogs>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Server-sent events: line {at, text}, end {reason}; gap {at, reason} is reserved for lines known to be missed (draw a marker, never join across it); heartbeat {serverTime} every 15 s, so a client can tell a quiet log from a dead stream. Starts with the last 100 lines. The stream ends when the session ends or is revoked, when your pods/log access is withdrawn (checked every 30 s), after an hour, or when the container stops. A refusal (403, 501, 404) is sent as a single end event with the reason.
- * @summary Follow an instance's log
- */
-export function useStreamLogs<TData = Awaited<ReturnType<typeof streamLogs>>, TError = ErrorModel>(
- namespace: string,
-    name: string,
-    pod: string,
-    params?: StreamLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof streamLogs>>,
-          TError,
-          Awaited<ReturnType<typeof streamLogs>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Server-sent events: line {at, text}, end {reason}; gap {at, reason} is reserved for lines known to be missed (draw a marker, never join across it); heartbeat {serverTime} every 15 s, so a client can tell a quiet log from a dead stream. Starts with the last 100 lines. The stream ends when the session ends or is revoked, when your pods/log access is withdrawn (checked every 30 s), after an hour, or when the container stops. A refusal (403, 501, 404) is sent as a single end event with the reason.
- * @summary Follow an instance's log
- */
-export function useStreamLogs<TData = Awaited<ReturnType<typeof streamLogs>>, TError = ErrorModel>(
- namespace: string,
-    name: string,
-    pod: string,
-    params?: StreamLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Server-sent events: line {at, text}, end {reason}; gap {at, reason} is reserved for lines known to be missed (draw a marker, never join across it); heartbeat {serverTime} every 15 s, so a client can tell a quiet log from a dead stream. Starts with the last 100 lines. The stream ends when the session ends or is revoked, when your pods/log access is withdrawn (checked every 30 s), after an hour, or when the container stops. A refusal (403, 501, 404) is sent as a single end event with the reason.
- * @summary Follow an instance's log
- */
-export function useStreamLogs<TData = Awaited<ReturnType<typeof streamLogs>>, TError = ErrorModel>(
- namespace: string,
-    name: string,
-    pod: string,
-    params?: StreamLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getStreamLogsQueryOptions(namespace,name,pod,params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
 
 
 
