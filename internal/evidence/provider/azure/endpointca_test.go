@@ -150,12 +150,7 @@ func TestOpenBodyDeadlineScalesWithMaxBytes(t *testing.T) {
 				t.Fatal(err)
 			}
 			started := time.Now()
-			body, err := adapter.Open(context.Background(), store.OpenRequest{Key: "manifest", MaxBytes: test.maxBytes})
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer body.Close()
-			content, err := io.ReadAll(body)
+			content, err := openAndRead(adapter, store.OpenRequest{Key: "manifest", MaxBytes: test.maxBytes})
 			if (err != nil) != test.wantErr || (!test.wantErr && len(content) != test.chunks) {
 				t.Fatalf("read %d bytes, error %v; want %d bytes, error %v", len(content), err, test.chunks, test.wantErr)
 			}
@@ -164,4 +159,16 @@ func TestOpenBodyDeadlineScalesWithMaxBytes(t *testing.T) {
 			}
 		})
 	}
+}
+
+// openAndRead returns the body or the first error. The deadline covers the
+// whole read, so under load it may fire during Open (handshake, headers)
+// rather than during the body: both are the stalled read ending.
+func openAndRead(adapter *Store, request store.OpenRequest) ([]byte, error) {
+	body, err := adapter.Open(context.Background(), request)
+	if err != nil {
+		return nil, err
+	}
+	defer body.Close()
+	return io.ReadAll(body)
 }
