@@ -24,6 +24,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/fyannk/pgToolBox/pkg/redact"
 )
 
 // UntrustedKey is the key every untrusted value is moved under: a field
@@ -160,8 +162,17 @@ func encodedSize(v any) int {
 	return len(b)
 }
 
-// wrap moves a value under UntrustedKey.
-func wrap(v any) any { return map[string]any{UntrustedKey: v} }
+// wrap moves a value under UntrustedKey. A string is redacted first
+// (redact.Text): an MCP result leaves for an AI client and its model
+// provider, so credential-shaped text (a SQL PASSWORD clause echoed in a
+// log, a URL's user information) is replaced by [redacted] there, as in
+// traces; the console's own pages keep the verbatim text.
+func wrap(v any) any {
+	if s, ok := v.(string); ok {
+		v = redact.Text(s)
+	}
+	return map[string]any{UntrustedKey: v}
+}
 
 // isWrapped reports whether v is already a wrapper.
 func isWrapped(v any) bool {
