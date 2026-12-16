@@ -18,7 +18,7 @@ none applies everywhere. **Follows from** lists the checks the catalog
 relates this one to as consequences of, with the relation's scope and
 strength where they differ from *same cluster, established*.
 
-162 checks: 149 catalog rules and 13 hand-written detectors.
+164 checks: 151 catalog rules and 13 hand-written detectors.
 
 ## Kubernetes
 
@@ -115,6 +115,8 @@ strength where they differ from *same cluster, established*.
 | `pg-memory-over-limit` | warning | worst-case PostgreSQL memory (shared_buffers + wal_buffers + max_connections × work_mem + autovacuum_max_workers × autovacuum memory) above the postgres container's memory limit | PostgreSQL's worst-case memory exceeds the container's memory limit: the instance risks an OOM kill. | every version |  |
 | `pg-memory-parameter-unparsable` | warning | a memory parameter in spec.postgresql.parameters that does not parse as PostgreSQL reads it | A declared memory parameter is not a value PostgreSQL accepts. | every version |  |
 | `pg-shared-buffers-over-limit` | high | shared_buffers + wal_buffers at or above the postgres container's memory limit | shared_buffers alone does not fit the container's memory limit. | every version |  |
+| `pg-wal-over-volume` | high | max_wal_size, wal_keep_size or a bounded max_slot_wal_keep_size above 80% of the volume pg_wal lives on | PostgreSQL is allowed to keep more WAL than its volume comfortably holds. | every version |  |
+| `pg-wal-slots-unbounded` | note | high-availability replication slots with max_slot_wal_keep_size = -1 (unbounded) | Replication slots may keep WAL without limit: a stalled replica can fill the primary's WAL volume. | every version |  |
 | `postgres-backends-waiting` | high | at least 300 backends waiting on a lock, held for five minutes | Hundreds of backends have been waiting on locks for five minutes: something holds a lock everything else needs. | `CloudNativePG >=1.30 <1.31` | `postgres-long-transaction` (plausible) |
 | `postgres-deadlocks-ongoing` | warning | deadlocks at a rate of one a minute or more, held for a quarter of an hour | PostgreSQL has been breaking deadlocks continuously for a quarter of an hour. | `CloudNativePG >=1.30 <1.31` |  |
 | `postgres-eol-soon` | note | a PostgreSQL major version leaving upstream support within 180 days | The PostgreSQL major version leaves upstream support soon. | every version |  |

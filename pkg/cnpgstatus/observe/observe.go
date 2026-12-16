@@ -181,6 +181,15 @@ type PostgresSizing struct {
 	// WALSegmentBytes is spec.bootstrap.initdb.walSegmentSize in bytes;
 	// 0 for PostgreSQL's 16 MB default.
 	WALSegmentBytes int64
+	// WALVolumeBytes is the declared size of the volume pg_wal lives on:
+	// spec.walStorage, or spec.storage when WALOnDataVolume. 0 when the
+	// spec declares no size the console can read.
+	WALVolumeBytes  int64
+	WALOnDataVolume bool
+	// HASlotsEnabled is spec.replicationSlots.highAvailability.enabled
+	// (true when unset): the operator keeps a slot on the primary for
+	// each replica.
+	HASlotsEnabled bool
 }
 
 // CertificateExpiry is one certificate the operator manages and when it

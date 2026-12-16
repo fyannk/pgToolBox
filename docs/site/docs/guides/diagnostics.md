@@ -267,7 +267,8 @@ PostgreSQL sizes itself from its parameters and cannot see the memory limit of
 the container it runs in. When its processes together pass that limit the kernel
 kills the container, and CloudNativePG restarts the instance (a killed primary is a
 failover). Six checks of the PostgreSQL layer weigh the Cluster's
-`spec.postgresql.parameters` against `spec.resources` of the postgres container:
+`spec.postgresql.parameters` against `spec.resources` of the postgres container, and
+two weigh the WAL PostgreSQL may keep against the volume `pg_wal` lives on:
 
 | Check | Severity | Looks for |
 |---|---|---|
@@ -277,6 +278,8 @@ failover). Six checks of the PostgreSQL layer weigh the Cluster's
 | `pg-huge-pages-missing` | high | `huge_pages = on` without a `hugepages-*` reservation large enough for the shared segment: the next start fails |
 | `pg-huge-pages-unused` | note | a reservation PostgreSQL will not use (`huge_pages = off`, or `try` with too small a reservation) |
 | `pg-memory-parameter-unparsable` | warning | a memory parameter PostgreSQL would refuse |
+| `pg-wal-over-volume` | high | the largest of `max_wal_size`, `wal_keep_size` and a bounded `max_slot_wal_keep_size` above 80% of `walStorage.size` (`storage.size` without `walStorage`, or the `pvcTemplate` storage request): the WAL volume can fill and stop the instance |
+| `pg-wal-slots-unbounded` | note | more than one instance, the operator's high-availability replication slots on (the default) and `max_slot_wal_keep_size = -1` (the default): a stalled replica can fill the primary's WAL volume |
 
 How the numbers are read:
 
@@ -287,7 +290,9 @@ How the numbers are read:
   octal integers and fractions (`1.5GB`) are accepted as the server accepts them.
 - **Defaults** apply to what is not declared, and the evidence says so: `shared_buffers`
   128MB, `work_mem` 4MB, `maintenance_work_mem` 64MB, `max_connections` 100,
-  `autovacuum_max_workers` 3, `effective_cache_size` 4GB, `huge_pages` try.
+  `autovacuum_max_workers` 3, `effective_cache_size` 4GB, `huge_pages` try,
+  `max_wal_size` 1GB, `max_slot_wal_keep_size` -1, and `wal_keep_size` 512MB
+  (CloudNativePG's default, not PostgreSQL's 0).
   `wal_buffers = -1` (the default) is `shared_buffers / 32` counted in 8 kB pages
   (integer division), at least 8 pages (64 kB) and at most
   one WAL segment (`bootstrap.initdb.walSegmentSize`, 16 MB by default);

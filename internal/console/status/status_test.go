@@ -136,7 +136,7 @@ func instancePod(cluster string, uid types.UID, n string, ready bool, role strin
 func objects() []client.Object {
 	orders := &cnpgv1.Cluster{
 		ObjectMeta: metav1.ObjectMeta{Namespace: "team-a", Name: "orders", UID: ordersUID, Labels: map[string]string{"app": "orders"}},
-		Spec: cnpgv1.ClusterSpec{Instances: 3, Plugins: []cnpgv1.PluginConfiguration{{
+		Spec: cnpgv1.ClusterSpec{Instances: 3, StorageConfiguration: cnpgv1.StorageConfiguration{Size: "20Gi"}, Plugins: []cnpgv1.PluginConfiguration{{
 			Name: "barman-cloud.cloudnative-pg.io", IsWALArchiver: new(true), Parameters: map[string]string{"barmanObjectName": "store"},
 		}}},
 		Status: cnpgv1.ClusterStatus{

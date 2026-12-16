@@ -101,6 +101,8 @@ func everythingObserved() diagnose.Input {
 			Read:        true,
 			Parameters:  map[string]string{"shared_buffers": "256MB", "work_mem": "64MB", "huge_pages": "on"},
 			MemoryLimit: &memoryLimit,
+			// 1 GiB of WAL volume: the defaults keep 1 GiB of WAL.
+			WALVolumeBytes: 1 << 30, HASlotsEnabled: true,
 		},
 		Present: true, PostgresMajorVersion: &major, DesiredInstances: &desired, ReadyInstances: &ready,
 		TimelineID: &timeline, InstanceTimelines: []observe.InstanceTimeline{{Instance: "orders-2", TimelineID: 3}},

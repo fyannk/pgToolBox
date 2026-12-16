@@ -308,6 +308,12 @@ type Memory struct {
 	// HugePages is on, off or try, normalised from PostgreSQL's
 	// accepted spellings; empty when unparsable.
 	HugePages Setting
+	// MaxWALSize, WALKeepSize and MaxSlotWALKeepSize bound the WAL kept
+	// in pg_wal. WALKeepSize's default is CloudNativePG's (512MB), not
+	// PostgreSQL's (0); MaxSlotWALKeepSize is negative when unbounded.
+	MaxWALSize         Setting
+	WALKeepSize        Setting
+	MaxSlotWALKeepSize Setting
 	// Unparsable lists the declared values PostgreSQL would refuse, by
 	// name. A Setting whose value is unparsable keeps Raw and has Value
 	// 0; WorstCase is then not meaningful.
@@ -315,10 +321,11 @@ type Memory struct {
 }
 
 // Parameters is the set of names ReadMemory reads; everything else in a
-// Cluster's parameters is irrelevant to the memory budget.
+// Cluster's parameters is irrelevant to the memory and WAL budgets.
 var Parameters = []string{
 	"autovacuum_max_workers", "autovacuum_work_mem", "effective_cache_size", "huge_pages",
-	"maintenance_work_mem", "max_connections", "shared_buffers", "wal_buffers", "work_mem",
+	"maintenance_work_mem", "max_connections", "max_slot_wal_keep_size", "max_wal_size",
+	"shared_buffers", "wal_buffers", "wal_keep_size", "work_mem",
 }
 
 // The documented defaults (PostgreSQL 13–18, "Server Configuration").
@@ -326,13 +333,17 @@ var Parameters = []string{
 // 128MB unless the kernel cannot provide it, and CloudNativePG keeps
 // initdb's file.
 const (
-	defaultSharedBuffers       = 128 << 20
-	defaultWorkMem             = 4 << 20
-	defaultMaintenanceWorkMem  = 64 << 20
-	defaultEffectiveCacheSize  = 4 << 30
-	defaultMaxConnections      = 100
-	defaultAutovacuumWorkers   = 3
-	defaultWALSegmentBytes     = 16 << 20
+	defaultSharedBuffers      = 128 << 20
+	defaultWorkMem            = 4 << 20
+	defaultMaintenanceWorkMem = 64 << 20
+	defaultEffectiveCacheSize = 4 << 30
+	defaultMaxConnections     = 100
+	defaultAutovacuumWorkers  = 3
+	defaultWALSegmentBytes    = 16 << 20
+	defaultMaxWALSize         = 1 << 30
+	// CloudNativePG's GlobalDefaultSettings (1.30) set wal_keep_size to
+	// 512MB when the Cluster does not; PostgreSQL's own default is 0.
+	defaultWALKeepSize         = 512 << 20
 	walBuffersAutoMin          = 64 << 10
 	autovacuumCapBeforeVersion = 17
 	autovacuumCapBytes         = 1 << 30
@@ -403,6 +414,10 @@ func ReadMemory(params map[string]string, walSegmentBytes int64) Memory {
 		pages = min(pages, walSegmentBytes/BlockSize)
 		m.WALBuffers.Value = pages * BlockSize
 	}
+
+	m.MaxWALSize = read("max_wal_size", MB, defaultMaxWALSize)
+	m.WALKeepSize = read("wal_keep_size", MB, defaultWALKeepSize)
+	m.MaxSlotWALKeepSize = read("max_slot_wal_keep_size", MB, -1<<20)
 
 	m.HugePages = Setting{Name: "huge_pages"}
 	if raw, ok := lower["huge_pages"]; ok {
@@ -523,6 +538,9 @@ var ranges = map[string][2]int64{
 	"wal_buffers":            {-1, math.MaxInt32 / BlockSize},
 	"max_connections":        {1, maxBackends},
 	"autovacuum_max_workers": {1, maxBackends},
+	"max_wal_size":           {2, math.MaxInt32},
+	"wal_keep_size":          {0, math.MaxInt32},
+	"max_slot_wal_keep_size": {-1, math.MaxInt32},
 }
 
 const maxBackends = 0x3FFFF

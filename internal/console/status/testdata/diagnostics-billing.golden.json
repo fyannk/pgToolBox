@@ -21,8 +21,8 @@
     "critical": 2,
     "high": 0,
     "warning": 0,
-    "note": 0,
-    "unavailable": 78,
+    "note": 1,
+    "unavailable": 79,
     "runAt": "2026-10-29T12:00:00Z"
   },
   "incidents": [
@@ -80,6 +80,35 @@
         "linkLabel": "Pods"
       },
       "severity": "critical"
+    },
+    {
+      "root": {
+        "id": "pg-wal-slots-unbounded",
+        "check": "pg-wal-slots-unbounded",
+        "subject": {
+          "kind": "Cluster"
+        },
+        "severity": "note",
+        "summary": "Replication slots may keep WAL without limit: a replica that stops consuming fills the primary's WAL volume, and the primary stops.",
+        "detail": "CloudNativePG keeps a replication slot on the primary for every replica by default (replicationSlots.highAvailability). A slot keeps every WAL segment its replica has not received, and with max_slot_wal_keep_size = -1 (PostgreSQL's default) nothing ever releases them: a replica that is down, unschedulable or far behind lets WAL pile up until the primary's WAL volume is full and the primary stops. A bound makes PostgreSQL invalidate the slot instead; the replica then catches up from the WAL archive, or is re-cloned when it cannot.",
+        "since": "2026-10-29T12:00:00Z",
+        "evidence": [
+          {
+            "origin": "declared in the Cluster spec",
+            "object": "Cluster",
+            "detail": "spec.postgresql.parameters: max_slot_wal_keep_size -1 (unbounded) (not set: PostgreSQL's default)"
+          },
+          {
+            "origin": "declared in the Cluster spec",
+            "object": "Cluster",
+            "detail": "instances 2; replicationSlots.highAvailability enabled: the primary keeps a slot for each of 1 replicas"
+          }
+        ],
+        "nextSteps": "Set max_slot_wal_keep_size in spec.postgresql.parameters to what the WAL volume can spare beyond max_wal_size, and keep WAL archiving working so that a replica whose slot was invalidated can catch up. It applies on reload.",
+        "link": "diagnostics",
+        "linkLabel": "Diagnostics"
+      },
+      "severity": "note"
     }
   ],
   "checks": [
@@ -1009,6 +1038,19 @@
       "layer": "PostgreSQL",
       "describes": "a hugepages-* reservation PostgreSQL will not use (huge_pages off, or try with too small a reservation)",
       "outcome": "clear"
+    },
+    {
+      "name": "pg-wal-over-volume",
+      "layer": "PostgreSQL",
+      "describes": "max_wal_size, wal_keep_size or a bounded max_slot_wal_keep_size above 80% of the volume pg_wal lives on",
+      "outcome": "unavailable",
+      "because": "the Cluster declares no volume size the console can read (neither size nor a pvcTemplate storage request)"
+    },
+    {
+      "name": "pg-wal-slots-unbounded",
+      "layer": "PostgreSQL",
+      "describes": "high-availability replication slots with max_slot_wal_keep_size = -1 (unbounded)",
+      "outcome": "matched"
     },
     {
       "name": "pg-memory-parameter-unparsable",

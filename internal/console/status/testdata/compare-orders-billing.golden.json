@@ -246,12 +246,13 @@
         {
           "key": "storage.size",
           "left": {
-            "state": "unset"
+            "state": "set",
+            "value": "20Gi"
           },
           "right": {
             "state": "unset"
           },
-          "same": true
+          "same": false
         },
         {
           "key": "storage.storageClass",
@@ -294,7 +295,7 @@
           "same": true
         }
       ],
-      "differences": 0
+      "differences": 1
     },
     {
       "id": "backup",
@@ -439,7 +440,7 @@
       "differences": 0
     }
   ],
-  "differences": 7,
+  "differences": 8,
   "blindSpots": [
     {
       "id": "compare.declared",
