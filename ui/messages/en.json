@@ -396,6 +396,8 @@
   "nav_admin": "Administration",
   "nav_backups": "Backups",
   "nav_clusters": "Clusters",
+  "title_fleet": "Clusters · pgToolBox console",
+  "title_fleet_count": "({count}) Clusters · pgToolBox console",
   "nav_console": "Console",
   "nav_diagnostics": "Diagnostics",
   "nav_events": "Events",
