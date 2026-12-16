@@ -251,3 +251,46 @@ func TestPromoteReadinessNeverOkUnread(t *testing.T) {
 		})
 	}
 }
+
+// TestPromoteReadinessWalSender: a running WAL receiver is called
+// streaming only when the primary's walsender, read now, says so;
+// another walsender state is shown as such, and without a current
+// walsender reading the fact stays "a WAL receiver is running".
+func TestPromoteReadinessWalSender(t *testing.T) {
+	observed := now.Add(-5 * time.Second)
+	primary := func(state string, read viewmodel.StatusReadState) sweep.Instance {
+		r := &instancestatus.Reading{IsPrimary: true, ObservedAt: observed}
+		if state != "" {
+			r.Standbys = []instancestatus.Standby{{ApplicationName: "db-2", State: state, SyncState: "async"}}
+		}
+		return sweep.Instance{State: read, Reading: r}
+	}
+	tests := []struct {
+		name    string
+		primary sweep.Instance
+		health  viewmodel.Health
+		text    string
+	}{
+		{"streaming", primary("streaming", viewmodel.StatusReadOK), viewmodel.HealthOK, "streaming (the primary's walsender reports it)"},
+		{"catching up", primary("catchup", viewmodel.StatusReadOK), viewmodel.HealthProgressing, "a WAL receiver is running; the primary's walsender reports catchup: catching up with the primary"},
+		{"no walsender for it", primary("", viewmodel.StatusReadOK), viewmodel.HealthOK, "a WAL receiver is running"},
+		{"primary unread", primary("catchup", viewmodel.StatusReadUnreachable), viewmodel.HealthOK, "a WAL receiver is running"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := &gathered{
+				key: cache.ClusterKey{Namespace: "team-a", Name: "db"}, hasSweep: true, readable: map[string]bool{},
+				cluster: &cnpgv1.Cluster{Status: cnpgv1.ClusterStatus{CurrentPrimary: "db-1"}},
+				swept: sweep.Snapshot{SweptAt: observed, Interval: 30 * time.Second, Instances: map[string]sweep.Instance{
+					"db-1": tt.primary,
+					"db-2": {State: viewmodel.StatusReadOK, Reading: &instancestatus.Reading{IsWalReceiverActive: true, ObservedAt: observed}},
+				}},
+			}
+			row := viewmodel.InstanceRow{Name: "db-2", StatusRead: viewmodel.StatusRead{State: viewmodel.StatusReadOK}, Live: &viewmodel.LiveStatus{WALReceiverActive: true}}
+			f := readinessStreaming(g, row, false)
+			if f.Health != tt.health || f.Text != tt.text {
+				t.Fatalf("got %s %q, want %s %q", f.Health, f.Text, tt.health, tt.text)
+			}
+		})
+	}
+}

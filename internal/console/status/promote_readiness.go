@@ -120,10 +120,36 @@ func readinessStreaming(g *gathered, r viewmodel.InstanceRow, stale bool) viewmo
 		f.Health, f.Text = viewmodel.HealthWarning, "a WAL receiver is running, but WAL replay is paused"
 	default:
 		// isWalReceiverActive counts pg_stat_wal_receiver rows in any state
-		// (probes.go v1.30.1:563-579): running, not proof of streaming.
-		f.Health, f.Text = viewmodel.HealthOK, "a WAL receiver is running"
+		// (probes.go v1.30.1:563-579): running, not proof of streaming. The
+		// primary's walsender for it, when read now, says whether it is.
+		state, found := primaryWalSender(g, r.Name, stale)
+		switch reading := cnpgstatus.ClassifyWalSenderState(state); {
+		case !found:
+			f.Health, f.Text = viewmodel.HealthOK, "a WAL receiver is running"
+		case state == cnpgstatus.WalSenderStreaming:
+			f.Provenance.Source += "; the primary's replicationInfo state"
+			f.Health, f.Text = viewmodel.HealthOK, "streaming (the primary's walsender reports it)"
+		default:
+			f.Provenance.Source += "; the primary's replicationInfo state"
+			f.Health, f.Text = health(reading.Class), "a WAL receiver is running; the primary's walsender reports "+bound(state)+": "+reading.Text
+		}
 	}
 	return f
+}
+
+// primaryWalSender is the state of the primary's walsender for the
+// standby name, found only when the primary's report is a current one.
+func primaryWalSender(g *gathered, name string, stale bool) (string, bool) {
+	primaryName, primary, ok := primaryInstance(g)
+	if !ok || !primary.ReadingOK() || instanceProvenance(primary, primaryName, stale).Stale {
+		return "", false
+	}
+	for _, sb := range primary.Reading.Standbys {
+		if sb.ApplicationName == name {
+			return sb.State, true
+		}
+	}
+	return "", false
 }
 
 func readinessLag(g *gathered, r viewmodel.InstanceRow, stale bool) viewmodel.ReadinessFact {
