@@ -135,6 +135,21 @@ func (t *tracker) get(namespace, source string) (viewmodel.SourceState, bool) {
 	return state, ok
 }
 
+// stateCounts counts, per source, the namespaces in each state (the
+// cluster-scoped sources count their one empty namespace).
+func (t *tracker) stateCounts() map[string]map[viewmodel.SourceStateKind]int {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	out := map[string]map[viewmodel.SourceStateKind]int{}
+	for key, state := range t.states {
+		if out[key.source] == nil {
+			out[key.source] = map[viewmodel.SourceStateKind]int{}
+		}
+		out[key.source][state.State]++
+	}
+	return out
+}
+
 // forNamespace lists the namespace's sources (and the cluster-scoped
 // ones), sorted by source key.
 func (t *tracker) forNamespace(namespace string) []viewmodel.SourceState {

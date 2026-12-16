@@ -1,0 +1,46 @@
+# promtool test rules hack/rules/console.rules.test.yaml  (make rules-test)
+rule_files:
+  - ../../charts/pgtools/files/alerts/console.rules.yaml
+evaluation_interval: 1m
+tests:
+  - name: a stale source fires once across replicas after 10 minutes, then recovers
+    interval: 1m
+    input_series:
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="pods",state="stale"}'
+        values: '2x20 0x20'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-1",source="pods",state="stale"}'
+        values: '1x20 0x20'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="clusters",state="stale"}'
+        values: '0x40'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="clusters",state="live"}'
+        values: '3x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PgToolBoxConsoleSourceStale
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: PgToolBoxConsoleSourceStale
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: team-a, source: pods}
+            exp_annotations:
+              summary: "The console in team-a has lost its watch of pods in 2 namespace(s)"
+              description: "The console keeps showing the last objects it read for this source, so what it shows is the past. The console marks the source stale with since when and why; the console log and pgtoolbox_console_cache_informer_calls_total name the failing call. Check the API server and the console ServiceAccount's permissions."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/console/alerts.md#pgtoolboxconsolesourcestale"
+      - eval_time: 25m
+        alertname: PgToolBoxConsoleSourceStale
+        exp_alerts: []
+  - name: a forbidden or not-installed source does not fire
+    interval: 1m
+    input_series:
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="poolers",state="forbidden"}'
+        values: '1x30'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="poolers",state="stale"}'
+        values: '0x30'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="imageCatalogs",state="notInstalled"}'
+        values: '1x30'
+      - series: 'pgtoolbox_console_cache_source_namespaces{namespace="team-a",pod="pgc-0",source="imageCatalogs",state="stale"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: PgToolBoxConsoleSourceStale
+        exp_alerts: []

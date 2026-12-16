@@ -6,9 +6,10 @@ title: Alerts and dashboard
 # Alerts and dashboard
 
 The console exports Prometheus [metrics](metrics.md). The `pgtools` chart ships
-two PrometheusRules over them, one for the [MCP endpoint](mcp.md) and its OAuth
-server, one for the [diagnostics findings](#findings), and a Grafana dashboard
-for MCP. All are off by default:
+three PrometheusRules over them, one for the [MCP endpoint](mcp.md) and its OAuth
+server, one for the [diagnostics findings](#findings), one for the
+[console's sources](#console-sources), and a Grafana dashboard for MCP. All are
+off by default:
 
 ```yaml
 console:
@@ -18,10 +19,10 @@ console:
     grafanaDashboard: {enabled: true}                                           # the sidecar's label is set
 ```
 
-The rules are the plain Prometheus files `charts/pgtools/files/alerts/mcp.rules.yaml`
-and `charts/pgtools/files/alerts/findings.rules.yaml`, so they also load into a
-Prometheus without the operator. `make rules-test` checks them with `promtool`
-against `hack/rules/mcp.rules.test.yaml` and `hack/rules/findings.rules.test.yaml`.
+The rules are the plain Prometheus files `mcp.rules.yaml`, `findings.rules.yaml`
+and `console.rules.yaml` under `charts/pgtools/files/alerts/`, so they also load
+into a Prometheus without the operator. `make rules-test` checks them with
+`promtool` against their tests under `hack/rules/`.
 
 ## MCP dashboard
 
@@ -237,3 +238,25 @@ Severity `warning`. One replica has not run the diagnostics of a Cluster for an
 hour (the safety cadence, `DIAGNOSTICS_INTERVAL`, is at most 30 minutes). The
 alert names its scrape target (`instance`): what it exports and shows is the past. Restart it, and
 look at its log for a stuck runner (`pgtoolbox_console_runner_restarts_total`).
+
+## Console sources
+
+The console reads each source (Clusters, Pods, Backups and so on) through a
+watch per namespace. When a watch breaks, the source turns stale: the console
+keeps showing the last objects it read, marked stale with since when and
+why. `pgtoolbox_console_cache_source_namespaces{source,state}` counts
+the watched namespaces per source and state ([metrics](metrics.md)), so a watch
+that breaks without anyone opening the console still shows.
+
+### PgToolBoxConsoleSourceStale
+
+Severity `warning`. A source has been stale in at least one namespace for 10
+minutes: `max by (namespace, source)` of the stale count is above 0, where
+`namespace` is the console's own. The console shows the past for that source,
+and the diagnostics that read it report `unavailable`. The console log and
+`pgtoolbox_console_cache_informer_calls_total{source}` name the failing call:
+an `error` outcome points at the API server or the network, `forbidden` at a
+permission the console's ServiceAccount lost. Fix it; the next successful list
+or watch makes the source live again and the alert resolves. A source that is
+forbidden, not installed or disabled from the start is not stale and does not
+fire.

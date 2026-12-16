@@ -1,0 +1,23 @@
+# Alerts on what the console can see (docs/site/docs/console/alerts.md#console-sources).
+# Plain Prometheus rule groups: the chart wraps them in a PrometheusRule
+# (console.metrics.prometheusRule.enabled) and `make rules-test` runs
+# hack/rules/console.rules.test.yaml against this file with promtool.
+#
+# pgtoolbox_console_cache_source_namespaces{source,state} counts the watched
+# namespaces per source and state; state="stale" is exported for every source,
+# 0 when none, so no absent() is needed. A stale source keeps its last-good
+# objects: the console shows the past for it. Forbidden, not installed and
+# disabled are decisions or permissions, not a broken watch, and do not alert.
+# Every console replica (and the MCP Pod) watches, hence max, not sum.
+groups:
+  - name: pgtoolbox-console-sources
+    rules:
+      - alert: PgToolBoxConsoleSourceStale
+        expr: max by (namespace, source) (pgtoolbox_console_cache_source_namespaces{state="stale"}) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The console in {{ $labels.namespace }} has lost its watch of {{ $labels.source }} in {{ $value }} namespace(s)"
+          description: "The console keeps showing the last objects it read for this source, so what it shows is the past. The console marks the source stale with since when and why; the console log and pgtoolbox_console_cache_informer_calls_total name the failing call. Check the API server and the console ServiceAccount's permissions."
+          runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/console/alerts.md#pgtoolboxconsolesourcestale"
