@@ -270,6 +270,23 @@ tests:
       - equal: {path: "spec.podMetricsEndpoints[0].scheme", value: https}
       - equal: {path: "spec.podMetricsEndpoints[0].authorization", value: {type: Bearer, credentials: {name: scrape-token, key: token}}}
 
+  - it: keeps the gauges' own namespace label on both monitors (honorLabels, kube-state-metrics style)
+    set:
+      operator.enabled: true
+      operator.metrics.serviceMonitor.enabled: true
+      operator.metrics.podMonitor.enabled: true
+      operator.metrics.podMonitor.bearerTokenSecret.name: scrape-token
+    template: templates/operator/metrics.yaml
+    asserts:
+      - isKind: {of: ServiceMonitor}
+        documentIndex: 1
+      - equal: {path: "spec.endpoints[0].honorLabels", value: true}
+        documentIndex: 1
+      - isKind: {of: PodMonitor}
+        documentIndex: 2
+      - equal: {path: "spec.podMetricsEndpoints[0].honorLabels", value: true}
+        documentIndex: 2
+
   - it: refuses a PodMonitor that cannot send a token
     set: {operator.enabled: true, operator.metrics.podMonitor.enabled: true}
     template: templates/operator/metrics.yaml

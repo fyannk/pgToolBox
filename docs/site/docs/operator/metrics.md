@@ -21,6 +21,12 @@ ServiceAccount therefore needs the metrics-reader ClusterRole.
 
 Without `certSecret` the operator generates a self-signed certificate at start.
 
+Both monitors set `honorLabels: true`. The per-object gauges below carry the
+object's own `namespace` label, kube-state-metrics style; without it Prometheus
+would rename that label `exported_namespace` and put the operator's namespace
+in its place. The operator exports no other label a target label could clash
+with, so series without a `namespace` label of their own keep the operator's.
+
 ## What it exports
 
 Besides controller-runtime's standard `controller_runtime_*`, `workqueue_*` and Go

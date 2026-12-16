@@ -7,6 +7,8 @@
 (cmd/operator/metrics.go). The monitors send the scraper's ServiceAccount token
 and verify the endpoint against tls.caSecret, or skip verification when the
 operator serves its self-signed default certificate: the token still decides.
+honorLabels keeps the per-object `namespace` label of the pgtoolbox_* gauges
+(kube-state-metrics style) instead of renaming it `exported_namespace`.
 */ -}}
 {{- if $m.serviceMonitor.enabled }}
 ---
@@ -45,6 +47,7 @@ spec:
       path: /metrics
       scheme: https
       interval: {{ $m.serviceMonitor.interval }}
+      honorLabels: true
       # Prometheus' own ServiceAccount token (bind operator.metrics.readerSubjects to it).
       bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
       tlsConfig:
@@ -75,6 +78,7 @@ spec:
       path: /metrics
       scheme: https
       interval: {{ $m.podMonitor.interval }}
+      honorLabels: true
       authorization:
         type: Bearer
         credentials:
