@@ -137,7 +137,7 @@ latest run, so alerting on them does not need anyone to open the console.
 | Metric | Labels | Value |
 |---|---|---|
 | `pgtoolbox_finding` | `cluster_namespace`, `cluster`, `check`, `severity` | `1` while the check reports a finding of that severity (`note`, `warning`, `high`, `critical`); no series otherwise |
-| `pgtoolbox_finding_checks` | `cluster_namespace`, `cluster`, `outcome` | How many checks of the latest run ended `matched`, `clear`, `unavailable` (input absent, forbidden, stale or not observed yet), `off` (the source is switched off, such as log following or a metrics scrape) or `not_applicable` (outside the check's version pins); all five always exported |
+| `pgtoolbox_finding_checks` | `cluster_namespace`, `cluster`, `outcome` | How many checks of the latest run could not run: `outcome` is always `unavailable` (input absent, forbidden, stale or not observed yet), exported as `0` when none. Checks whose source is switched off, such as log following or a metrics scrape, are not counted. The other outcomes stay in the console |
 | `pgtoolbox_finding_run_failed` | `cluster_namespace`, `cluster` | `1` when the latest run failed (it then reports no finding and no check) |
 | `pgtoolbox_finding_run_timestamp_seconds` | `cluster_namespace`, `cluster` | When the latest run was made |
 
@@ -157,8 +157,8 @@ not scraped exports nothing at all: keep a target-down alert on the console
 **Cardinality.** A finding series exists only while its finding is active; one
 per check and severity, however many pods or backups the check names. Per
 watched Cluster there are at most as many finding series as checks with a
-matched finding, plus seven fixed series (five outcomes, the failure flag and
-the timestamp). The Clusters are those the console's scope already bounds
+matched finding, plus three fixed series (the unavailable count, the failure
+flag and the timestamp). The Clusters are those the console's scope already bounds
 (its namespaces); every replica, and the MCP Pod when it runs, exports its own
 copy, which the alerts collapse with `max`. Series go with their Cluster.
 
@@ -220,7 +220,7 @@ Severity `info`. A check reports a warning for an hour.
 Severity `warning`. At least one check of a Cluster could not run for 30
 minutes: its input is absent, forbidden or stale, so the console cannot say
 that what it would find is clear. Checks whose source is switched off on
-purpose (`outcome="off"`) do not count. The Cluster's diagnostics page lists
+purpose are not counted. The Cluster's diagnostics page lists
 each check that could not run and why; a `forbidden` in
 `pgtoolbox_console_cache_informer_calls_total` usually names the missing
 permission.
