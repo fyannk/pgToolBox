@@ -70,7 +70,7 @@ func Project(source inventory.Snapshot, options Options) (Publication, error) {
 	if err == nil && canonical.Format == source.Evidence.RepositoryFormat && canonical.Format == evidencev1alpha1.FormatPGBackRest {
 		return projectPGBackRest(source, options, canonical)
 	}
-	if err != nil || canonical.Format != source.Evidence.RepositoryFormat || source.Evidence.Scope.Kind != "server" || len(source.PGBackRest) != 0 {
+	if err != nil || canonical.Format != source.Evidence.RepositoryFormat || source.Evidence.Scope.Kind != "server" || source.PGBackRest != nil {
 		return Publication{}, errors.New("project evidence publication: incompatible repository identity")
 	}
 	if source.TotalsKnown && (len(source.Scopes) != 1 || source.Scopes[0].Name != canonical.ScopeName) {

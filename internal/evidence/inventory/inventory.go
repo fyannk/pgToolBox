@@ -67,9 +67,9 @@ type Snapshot struct {
 	BarmanCatalog       barmancloud.Catalog
 	BarmanWAL           barmancloud.WALCatalog
 	BarmanRecovery      barmancloud.RecoveryCatalog
-	// PGBackRest is one report per analysed stanza, sorted by stanza: the
-	// agent's one, or every stanza the viewer reads.
-	PGBackRest []pgbackrest.Report
+	// PGBackRest is the report of the agent's one stanza; nil before a
+	// pgBackRest analysis completes.
+	PGBackRest *pgbackrest.Report
 }
 
 // Initial returns the snapshot published before the first scan completes:
@@ -96,8 +96,8 @@ func (s Snapshot) Validate() error {
 	if err := s.BarmanRecovery.Validate(); err != nil {
 		return err
 	}
-	if err := validatePGBackRestReports(s.PGBackRest); err != nil {
-		return err
+	if s.PGBackRest != nil && s.PGBackRest.Stanza == "" {
+		return errors.New("inventory snapshot holds a pgBackRest report without a stanza")
 	}
 	if s.PagesExamined < 0 || s.ObjectsExamined < 0 || s.ObjectCount < 0 || s.StoredBytes < 0 || s.UnscopedObjectCount < 0 {
 		return errors.New("inventory snapshot contains a negative counter")
@@ -187,11 +187,8 @@ func clone(snapshot Snapshot) Snapshot {
 	snapshot.BarmanWAL = barmancloud.CloneWALCatalog(snapshot.BarmanWAL)
 	snapshot.BarmanRecovery = barmancloud.CloneRecoveryCatalog(snapshot.BarmanRecovery)
 	if snapshot.PGBackRest != nil {
-		reports := make([]pgbackrest.Report, len(snapshot.PGBackRest))
-		for index, report := range snapshot.PGBackRest {
-			reports[index] = pgbackrest.CloneReport(report)
-		}
-		snapshot.PGBackRest = reports
+		report := pgbackrest.CloneReport(*snapshot.PGBackRest)
+		snapshot.PGBackRest = &report
 	}
 	return snapshot
 }

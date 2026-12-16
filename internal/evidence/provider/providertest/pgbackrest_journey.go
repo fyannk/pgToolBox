@@ -111,10 +111,10 @@ func PGBackRestJourney(t *testing.T, reader store.Reader, passphrase []byte) PGB
 		t.Fatal(err)
 	}
 	snapshot := cache.Load()
-	if !snapshot.TotalsKnown || snapshot.PagesExamined < 2 || len(snapshot.Scopes) != 1 || snapshot.Scopes[0].Name != "demo" || !snapshot.Scopes[0].Recognized || len(snapshot.PGBackRest) != 1 {
-		t.Fatalf("pgBackRest inventory: totals %v, pages %d, scopes %+v, reports %d", snapshot.TotalsKnown, snapshot.PagesExamined, snapshot.Scopes, len(snapshot.PGBackRest))
+	if !snapshot.TotalsKnown || snapshot.PagesExamined < 2 || len(snapshot.Scopes) != 1 || snapshot.Scopes[0].Name != "demo" || !snapshot.Scopes[0].Recognized || snapshot.PGBackRest == nil {
+		t.Fatalf("pgBackRest inventory: totals %v, pages %d, scopes %+v, report %v", snapshot.TotalsKnown, snapshot.PagesExamined, snapshot.Scopes, snapshot.PGBackRest != nil)
 	}
-	report := snapshot.PGBackRest[0]
+	report := *snapshot.PGBackRest
 	if snapshot.Evidence.State != evidence.Healthy || report.Window == nil || len(report.Backups) != 3 {
 		encoded, _ := json.MarshalIndent(report, "", "  ")
 		t.Fatalf("pgBackRest evidence %s (%s): %s", snapshot.Evidence.State, snapshot.Evidence.Reason, encoded)

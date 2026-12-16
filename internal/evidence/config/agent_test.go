@@ -62,7 +62,7 @@ func TestLoadValidAgentProfile(t *testing.T) {
 	}
 	if cfg.AgentName != "orders" || cfg.AgentNamespace != "database-team" || cfg.ProducerEpoch != 4 ||
 		cfg.TLSCertFile != environment["TLS_CERT_FILE"] || cfg.TLSKeyFile != environment["TLS_KEY_FILE"] ||
-		cfg.CNPGClusterUID == "" || !reflect.DeepEqual(cfg.BarmanServerNames, []string{"orders"}) {
+		cfg.CNPGClusterUID == "" || cfg.BarmanServerName != "orders" {
 		t.Fatalf("agent identity = %#v", cfg)
 	}
 	environment["LISTEN_ADDR"] = "0.0.0.0:9443"
@@ -91,7 +91,6 @@ func TestLoadRejectsInvalidAgentProfiles(t *testing.T) {
 		{name: "cross-namespace", changes: map[string]string{"AGENT_NAMESPACE": "other-team"}, variable: "AGENT_NAMESPACE"},
 		{name: "missing epoch", remove: []string{"PRODUCER_EPOCH"}, variable: "PRODUCER_EPOCH"},
 		{name: "zero epoch", changes: map[string]string{"PRODUCER_EPOCH": "0"}, variable: "PRODUCER_EPOCH"},
-		{name: "pgbackrest viewer list", changes: map[string]string{"REPOSITORY_FORMAT": "pgbackrest", "PGBACKREST_STANZAS": "main"}, remove: []string{"BARMAN_SERVER_NAMES"}, variable: "PGBACKREST_STANZAS"},
 		{name: "pgbackrest without a stanza", changes: map[string]string{"REPOSITORY_FORMAT": "pgbackrest"}, remove: []string{"BARMAN_SERVER_NAMES"}, variable: "PGBACKREST_STANZA"},
 		{name: "two servers", changes: map[string]string{"BARMAN_SERVER_NAMES": "orders,billing"}, variable: "BARMAN_SERVER_NAMES"},
 		{name: "missing cluster uid", remove: []string{"CNPG_CLUSTER_UID"}, variable: "CNPG_CLUSTER_UID"},

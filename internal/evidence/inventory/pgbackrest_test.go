@@ -67,31 +67,31 @@ func TestScannerAnalysesPGBackRestStanzas(t *testing.T) {
 		configured []string
 		options    *PGBackRestOptions
 		state      evidence.State
-		reports    int
+		report     bool
 		check      func(*testing.T, Snapshot)
 	}{
 		{
 			name: "agent, plain", repository: plain, configured: []string{"demo"}, options: agent(nil),
-			state: evidence.Healthy, reports: 1,
+			state: evidence.Healthy, report: true,
 			check: func(t *testing.T, snapshot Snapshot) {
 				for _, id := range []evidence.CapabilityID{evidence.CatalogListing, evidence.StructuralValidation, evidence.DependencyValidation, evidence.WALContinuity, evidence.TimelineTraversal, evidence.EncryptedMetadata, evidence.RecoveryCoverage} {
 					assertCapability(t, snapshot, id, evidence.Supported, evidence.Healthy)
 				}
-				if len(snapshot.PGBackRest[0].Backups) != 4 || snapshot.PGBackRest[0].Window == nil {
-					t.Fatalf("%d backups, window %v", len(snapshot.PGBackRest[0].Backups), snapshot.PGBackRest[0].Window)
+				if len(snapshot.PGBackRest.Backups) != 4 || snapshot.PGBackRest.Window == nil {
+					t.Fatalf("%d backups, window %v", len(snapshot.PGBackRest.Backups), snapshot.PGBackRest.Window)
 				}
 			},
 		},
 		{
 			name: "agent, encrypted with the passphrase", repository: encrypted, configured: []string{"demo"},
-			options: agent([]byte(pgbackrestfixture.Passphrase)), state: evidence.Warning, reports: 1,
+			options: agent([]byte(pgbackrestfixture.Passphrase)), state: evidence.Warning, report: true,
 			check: func(t *testing.T, snapshot Snapshot) {
 				assertCapability(t, snapshot, evidence.EncryptedMetadata, evidence.Supported, evidence.Healthy)
 			},
 		},
 		{
 			name: "agent, encrypted without the passphrase", repository: encrypted, configured: []string{"demo"},
-			options: agent(nil), state: evidence.Unknown, reports: 1,
+			options: agent(nil), state: evidence.Unknown, report: true,
 			check: func(t *testing.T, snapshot Snapshot) {
 				assertCapability(t, snapshot, evidence.EncryptedMetadata, evidence.Supported, evidence.Unknown)
 			},
@@ -100,9 +100,9 @@ func TestScannerAnalysesPGBackRestStanzas(t *testing.T) {
 			// The archive stanza holds no WAL here: the split is reported,
 			// and the WAL it cannot find makes the evidence unknown.
 			name: "agent, split archive stanza", repository: plain, configured: []string{"demo", "demo-wal"},
-			options: &PGBackRestOptions{Stanza: "demo", ArchiveStanza: "demo-wal"}, state: evidence.Unknown, reports: 1,
+			options: &PGBackRestOptions{Stanza: "demo", ArchiveStanza: "demo-wal"}, state: evidence.Unknown, report: true,
 			check: func(t *testing.T, snapshot Snapshot) {
-				report := snapshot.PGBackRest[0]
+				report := snapshot.PGBackRest
 				if report.ArchiveStanza != "demo-wal" || !slices.ContainsFunc(report.Findings, func(finding pgbackrest.Finding) bool { return finding.Code == pgbackrest.FindingStanzaSplit }) {
 					t.Fatalf("report %+v", report)
 				}
@@ -113,19 +113,19 @@ func TestScannerAnalysesPGBackRestStanzas(t *testing.T) {
 			// another stanza in the same listing changes nothing.
 			name:       "agent ignores other stanzas",
 			repository: pgbackrestfixture.Merge(plain, renamed(t, pgbackrestfixture.Load(t, "format6"), "other")),
-			configured: []string{"demo"}, options: agent(nil), state: evidence.Healthy, reports: 1,
+			configured: []string{"demo"}, options: agent(nil), state: evidence.Healthy, report: true,
 		},
 		{
 			name: "no analysis without options", repository: plain, configured: []string{"demo"},
-			state: evidence.Unknown, reports: 0,
+			state: evidence.Unknown,
 		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			snapshot := scanPGBackRest(t, test.repository.Reader(t), test.configured, test.options)
-			if snapshot.Evidence.State != test.state || len(snapshot.PGBackRest) != test.reports {
-				t.Fatalf("state %s (%s), %d reports; want %s, %d", snapshot.Evidence.State, snapshot.Evidence.Reason, len(snapshot.PGBackRest), test.state, test.reports)
+			if snapshot.Evidence.State != test.state || (snapshot.PGBackRest != nil) != test.report {
+				t.Fatalf("state %s (%s), report %v; want %s, %v", snapshot.Evidence.State, snapshot.Evidence.Reason, snapshot.PGBackRest != nil, test.state, test.report)
 			}
 			if test.check != nil {
 				test.check(t, snapshot)
@@ -155,14 +155,14 @@ func TestPGBackRestSnapshotCloneAndValidate(t *testing.T) {
 	t.Parallel()
 	snapshot := scanPGBackRest(t, pgbackrestfixture.Load(t, "plain").Reader(t), []string{"demo"}, &PGBackRestOptions{Stanza: "demo"})
 	copied := clone(snapshot)
-	copied.PGBackRest[0].Backups[0].Backup.Label = "x"
-	if snapshot.PGBackRest[0].Backups[0].Backup.Label == "x" {
-		t.Fatal("clone shares the pgBackRest reports")
+	copied.PGBackRest.Backups[0].Backup.Label = "x"
+	if snapshot.PGBackRest.Backups[0].Backup.Label == "x" {
+		t.Fatal("clone shares the pgBackRest report")
 	}
-	unsorted := clone(snapshot)
-	unsorted.PGBackRest = append(unsorted.PGBackRest, unsorted.PGBackRest[0])
-	if unsorted.Validate() == nil {
-		t.Fatal("duplicate stanza reports validated")
+	unnamed := clone(snapshot)
+	unnamed.PGBackRest.Stanza = ""
+	if unnamed.Validate() == nil {
+		t.Fatal("a report without a stanza validated")
 	}
 }
 
