@@ -55,7 +55,7 @@ func TestLoadPGBackRestAgent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if cfg.RepositoryFormat != FormatPGBackRest || cfg.PGBackRestStanza != "orders" || cfg.PGBackRestArchiveStanza != "orders" || cfg.PGBackRestRepository != 1 || !cfg.PGBackRestCipher.Empty() || len(cfg.BarmanServerNames) != 0 {
+		if cfg.RepositoryFormat != FormatPGBackRest || cfg.PGBackRestStanza != "orders" || cfg.PGBackRestArchiveStanza != "orders" || cfg.PGBackRestRepository != 1 || !cfg.PGBackRestCipher.Empty() || cfg.BarmanServerName != "" {
 			t.Fatalf("pgBackRest agent config = %#v", cfg)
 		}
 		// DESTINATION_PATH is the repository root: bucket + repo-path.
@@ -178,7 +178,6 @@ func TestLoadPGBackRestRefusals(t *testing.T) {
 		{name: "repository zero", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_REPOSITORY": "0"}, variable: "PGBACKREST_REPOSITORY"},
 		{name: "repository 257", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_REPOSITORY": "257"}, variable: "PGBACKREST_REPOSITORY"},
 		{name: "repository not a number", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_REPOSITORY": "repo1"}, variable: "PGBACKREST_REPOSITORY"},
-		{name: "the removed viewer's list", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_STANZAS": "orders"}, variable: "PGBACKREST_STANZAS"},
 		{name: "retention full zero", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_RETENTION_FULL": "0"}, variable: "PGBACKREST_RETENTION_FULL"},
 		{name: "retention full above pgBackRest's bound", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_RETENTION_FULL": "10000000"}, variable: "PGBACKREST_RETENTION_FULL"},
 		{name: "retention diff not a number", base: pgBackRestAgentEnvironment, changes: map[string]string{"PGBACKREST_RETENTION_DIFF": "two"}, variable: "PGBACKREST_RETENTION_DIFF"},

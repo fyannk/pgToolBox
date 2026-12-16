@@ -35,8 +35,11 @@ type ClusterFacts struct {
 	// the operator's status.currentPrimaryTimestamp (zero when absent).
 	CurrentPrimary          string
 	CurrentPrimaryTimestamp time.Time
-	Pods                    []PodFacts
-	Backups                 []BackupFacts
+	// TargetPrimary is status.targetPrimary: the instance a switchover
+	// is moving the primary to.
+	TargetPrimary string
+	Pods          []PodFacts
+	Backups       []BackupFacts
 }
 
 // PodFacts is one member pod's postgres container.
@@ -84,6 +87,8 @@ const failoverWindow = 15 * time.Minute
 type seenPhase struct {
 	phase string
 	at    time.Time
+	// target is the Cluster's targetPrimary when the phase was seen.
+	target string
 }
 
 type clusterState struct {
@@ -229,7 +234,7 @@ func (r *Recorder) Observe(f ClusterFacts) {
 
 func (r *Recorder) phase(st *clusterState, f ClusterFacts, base Event, now time.Time, first bool) {
 	if f.Phase != "" {
-		st.recent = append(st.recent, seenPhase{phase: f.Phase, at: now})
+		st.recent = append(st.recent, seenPhase{phase: f.Phase, at: now, target: f.TargetPrimary})
 	}
 	kept := st.recent[:0]
 	for _, p := range st.recent {
@@ -273,7 +278,7 @@ func (r *Recorder) primary(st *clusterState, f ClusterFacts, base Event, now tim
 	if st.primary == "" {
 		e.Action = ActionFirstObserved
 	} else {
-		e.Action, e.Uncertain = classifyPrimaryChange(st.recent)
+		e.Action, e.Uncertain = classifyPrimaryChange(st.recent, f.CurrentPrimary)
 		if first && st.primed {
 			// Changed while the console was gone: its cause was not seen.
 			e.Action, e.Uncertain = ActionChanged, true
@@ -289,10 +294,18 @@ func (r *Recorder) primary(st *clusterState, f ClusterFacts, base Event, now tim
 // classifyPrimaryChange names the cause of a primary change from the
 // phases seen since the previous one: the most recent of "Failing over"
 // and "Switchover in progress". It is uncertain when neither was seen
-// (the change fell between two observations) or when both were (several
-// changes may have been coalesced into one observation).
-func classifyPrimaryChange(recent []seenPhase) (action string, uncertain bool) {
+// (the change fell between two observations), when both were (several
+// changes may have been coalesced into one observation), or when the
+// new primary is not the earliest target seen during the switchover.
+//
+// The last case is CloudNativePG re-targeting a switchover away from an
+// unhealthy target: v1.30.2 internal/controller/replicas.go:204-212
+// emits a "FailingOver" event, keeps the phase "Switchover in progress"
+// and sets another targetPrimary, so the change reads as a switchover
+// that was in fact a failover to another instance.
+func classifyPrimaryChange(recent []seenPhase, newPrimary string) (action string, uncertain bool) {
 	failover, switchover := false, false
+	target := ""
 	action = ""
 	for i := len(recent) - 1; i >= 0; i-- {
 		switch recent[i].phase {
@@ -306,12 +319,15 @@ func classifyPrimaryChange(recent []seenPhase) (action string, uncertain bool) {
 			if action == "" {
 				action = ActionSwitchover
 			}
+			if recent[i].target != "" {
+				target = recent[i].target // walking back: ends on the earliest
+			}
 		}
 	}
 	if action == "" {
 		return ActionChanged, true
 	}
-	return action, failover && switchover
+	return action, (failover && switchover) || (target != "" && target != newPrimary)
 }
 
 func (r *Recorder) restarts(st *clusterState, f ClusterFacts, base Event, now time.Time) {

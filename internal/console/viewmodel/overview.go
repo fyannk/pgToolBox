@@ -134,7 +134,7 @@ type WaitReason struct {
 // EscapeHatch is an annotation that switches operator behaviour off.
 type EscapeHatch struct {
 	Annotation string `json:"annotation" doc:"Annotation key, such as cnpg.io/reconciliationLoop."`
-	Value      string `json:"value" doc:"Annotation value, bounded."`
+	Value      string `json:"value" doc:"Annotation value, bounded." untrusted:"true"`
 	// Effect is the English consequence, such as "the operator does not
 	// reconcile this Cluster".
 	Effect string `json:"effect"`

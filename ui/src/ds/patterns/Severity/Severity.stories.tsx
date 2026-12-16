@@ -32,12 +32,25 @@ export const All: Story = {
       <FindingSquares counts={{ critical: 0, high: 0, warning: 0, note: 0, unavailable: 0 }} />
     </div>
   ),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(
       canvas.getByRole("img", { name: "1 critical, 2 high, 5 warning, 3 note, 6 checks could not run" }),
     ).toBeVisible();
     await expect(canvas.getByRole("img", { name: "no findings" })).toBeVisible();
     await expect(canvas.getByText("not run yet")).toBeInTheDocument();
+    // Severity is never colour alone: every filled slot starts with its glyph.
+    const glyph: Record<string, string> = { critical: "◆", high: "■", warning: "▲", note: "i", unrun: "–" };
+    const slots = [...canvasElement.querySelectorAll<HTMLElement>(".sev-sq:not([data-sev='empty'])")];
+    await expect(slots.map((s) => s.dataset.sev)).toEqual([
+      "critical",
+      "high",
+      "warning",
+      "note",
+      "unrun",
+      "warning",
+      "unrun",
+    ]);
+    for (const s of slots) await expect(s.textContent?.startsWith(glyph[s.dataset.sev ?? ""] ?? "?")).toBe(true);
   },
 };
 

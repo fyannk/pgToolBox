@@ -5,6 +5,10 @@
 #
 # pgtoolbox_watch_namespaces_dropped{reason} is set at start and changes only
 # with a restart; every replica exports it, hence max, not sum.
+#
+# The per-object gauges (pgtoolbox_<kind>_condition, pgtoolbox_pgaccessrequest_*)
+# keep the object's own namespace label because the monitors honor labels;
+# every replica computes them from its cache, hence max by (namespace, name).
 groups:
   - name: pgtoolbox-operator
     rules:
@@ -17,3 +21,39 @@ groups:
           summary: "The pgToolBox operator in {{ $labels.namespace }} left {{ $value }} watched namespace(s) out at start ({{ $labels.reason }})"
           description: "Namespaces of WATCH_NAMESPACES are not reconciled: their PgAdmins, consoles and evidence agents keep a status nobody updates. The operator log names each namespace. {{ if eq $labels.reason \"permissions\" }}The operator lacks a permission of its manager role there (a narrower Role): restore the chart's manager RoleBinding, then restart the operator.{{ else if eq $labels.reason \"review-failed\" }}The permission review there failed (an API server error, a reset or refused connection, or no answer in time): check the API server and the namespace's RoleBindings, then restart the operator; only a start reviews it again.{{ else if eq $labels.reason \"review-too-large\" }}The permission review there answered too much (its RoleBindings grant the operator far more rules than its manager role): remove the extra bindings, then restart the operator; only a start reviews it again.{{ else if eq $labels.reason \"clusters-unlistable\" }}CloudNativePG Clusters may not be listed there (the namespace deleted, or the operator not bound): recreate or bind it, then restart the operator.{{ end }}"
           runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/index.md#namespaces-dropped-from-the-watch"
+      - alert: PgToolBoxObjectStalled
+        expr: |
+          max by (namespace, name, kind) (
+            label_replace(
+              {__name__=~"pgtoolbox_(pgadmin|evidenceagent|pgaccessrequest)_condition", type="Stalled", status="True"},
+              "kind", "$1", "__name__", "pgtoolbox_(.+)_condition"
+            )
+          ) == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.kind }} {{ $labels.namespace }}/{{ $labels.name }} is Stalled"
+          description: "Its reconciliation hit an error retrying will not fix: the operator waits for a change to the object or to what it references. The Stalled condition's message says what; fix the spec or the referenced object."
+          runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxobjectstalled"
+      - alert: PgToolBoxAccessGrantOutlivesRequest
+        expr: |
+          max by (namespace, name) (pgtoolbox_pgaccessrequest_rolebindings) > 0
+          and on (namespace, name)
+          max by (namespace, name) (pgtoolbox_pgaccessrequest_info{phase=~"Expired|Revoked|Denied"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The PgAccessRequest {{ $labels.namespace }}/{{ $labels.name }} is over but {{ $value }} RoleBinding(s) still grant its access"
+          description: "The request is Expired, Revoked or Denied, yet a RoleBinding it controls still exists: its subject keeps the capability. The operator log and the request's events say why the delete failed. Delete the RoleBinding labelled pgtoolbox.fyannk.dev/access-request={{ $labels.name }} in {{ $labels.namespace }}."
+          runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxaccessgrantoutlivesrequest"
+      - alert: PgToolBoxAccessRequestPastExpiry
+        expr: time() - max by (namespace, name) (pgtoolbox_pgaccessrequest_expires_timestamp_seconds) > 300
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The PgAccessRequest {{ $labels.namespace }}/{{ $labels.name }} is still Approved after its expiresAt"
+          description: "Its grant should have ended more than 5 minutes ago and the operator has not expired it: its subject keeps the capability. Check that the operator runs and reconciles {{ $labels.namespace }}."
+          runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxaccessrequestpastexpiry"

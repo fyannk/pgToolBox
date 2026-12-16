@@ -34,6 +34,8 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	crmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
+
+	"github.com/fyannk/pgToolBox/internal/console/viewmodel"
 )
 
 var informerCalls = prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -57,7 +59,13 @@ func outcomeLabel(err error) string {
 var cachedObjectsDesc = prometheus.NewDesc("pgtoolbox_console_cached_objects",
 	"Objects the console's informer cache holds per source, across the watched namespaces.", []string{"source"}, nil)
 
-// objectCounter counts the current Manager's objects on scrape.
+// sourceNamespacesDesc has no namespace label: the scrape target's own
+// namespace label would collide with it.
+var sourceNamespacesDesc = prometheus.NewDesc("pgtoolbox_console_cache_source_namespaces",
+	"Watched namespaces per source and state (live, pending, stale, unavailable, forbidden, notInstalled, disabled); stale is exported for every source, 0 when none.",
+	[]string{"source", "state"}, nil)
+
+// objectCounter counts the current Manager's objects and source states on scrape.
 type objectCounter struct {
 	mu sync.Mutex
 	m  *Manager
@@ -71,7 +79,10 @@ func (c *objectCounter) set(m *Manager) {
 	c.m = m
 }
 
-func (c *objectCounter) Describe(ch chan<- *prometheus.Desc) { ch <- cachedObjectsDesc }
+func (c *objectCounter) Describe(ch chan<- *prometheus.Desc) {
+	ch <- cachedObjectsDesc
+	ch <- sourceNamespacesDesc
+}
 
 func (c *objectCounter) Collect(ch chan<- prometheus.Metric) {
 	c.mu.Lock()
@@ -80,10 +91,32 @@ func (c *objectCounter) Collect(ch chan<- prometheus.Metric) {
 	if m == nil {
 		return
 	}
+	m.collectSourceStates(ch)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	for source, n := range m.Counts(ctx) {
 		ch <- prometheus.MustNewConstMetric(cachedObjectsDesc, prometheus.GaugeValue, float64(n), source)
+	}
+}
+
+// collectSourceStates exports the tracker's namespaces per source and
+// state. stale is zero-filled for every source of the build so that a rule
+// on it needs no absent(): a watch that breaks without a log line still
+// shows.
+func (m *Manager) collectSourceStates(ch chan<- prometheus.Metric) {
+	counts := m.tracker.stateCounts()
+	for _, kind := range m.kinds {
+		if counts[kind.Source] == nil {
+			counts[kind.Source] = map[viewmodel.SourceStateKind]int{}
+		}
+		if _, ok := counts[kind.Source][viewmodel.SourceStale]; !ok {
+			counts[kind.Source][viewmodel.SourceStale] = 0
+		}
+	}
+	for source, states := range counts {
+		for state, n := range states {
+			ch <- prometheus.MustNewConstMetric(sourceNamespacesDesc, prometheus.GaugeValue, float64(n), source, string(state))
+		}
 	}
 }
 

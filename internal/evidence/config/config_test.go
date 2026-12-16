@@ -62,15 +62,15 @@ func TestLoadValidMatrix(t *testing.T) {
 		assert      func(*testing.T, Config)
 	}{
 		{
-			name: "barman on s3 with a deduplicated scope",
+			name: "barman on s3",
 			environment: agentRepositoryEnvironment(t, map[string]string{
-				"REPOSITORY_FORMAT": "barman-cloud", "PROVIDER": "s3", "DESTINATION_PATH": "s3://backups/cluster-a", "BARMAN_SERVER_NAMES": "alpha, alpha",
+				"REPOSITORY_FORMAT": "barman-cloud", "PROVIDER": "s3", "DESTINATION_PATH": "s3://backups/cluster-a", "BARMAN_SERVER_NAMES": "alpha",
 				"AWS_REGION": "eu-west-1", "STORE_CREDENTIAL_MODE": "static-files", "AWS_ACCESS_KEY_ID_FILE": accessPath, "AWS_SECRET_ACCESS_KEY_FILE": secretPath,
 			}),
 			assert: func(t *testing.T, cfg Config) {
 				t.Helper()
-				if !reflect.DeepEqual(cfg.BarmanServerNames, []string{"alpha"}) {
-					t.Fatalf("server names = %v", cfg.BarmanServerNames)
+				if cfg.BarmanServerName != "alpha" {
+					t.Fatalf("server name = %q", cfg.BarmanServerName)
 				}
 				if cfg.Credentials.Mode != CredentialStaticFiles || cfg.ListenAddr != ":8443" {
 					t.Fatalf("defaults not applied: %#v", cfg)
@@ -159,7 +159,6 @@ func TestLoadInvalidMatrix(t *testing.T) {
 		{name: "destination port", changes: map[string]string{"DESTINATION_PATH": "s3://backups:9000/prefix"}, contains: "DESTINATION_PATH"},
 		{name: "destination encoded bucket", changes: map[string]string{"DESTINATION_PATH": "s3://b%61ckups/prefix"}, contains: "DESTINATION_PATH"},
 		{name: "destination encoded empty segment", changes: map[string]string{"DESTINATION_PATH": "s3://backups/a%2F%2Fb"}, contains: "DESTINATION_PATH"},
-		{name: "pg scope with barman", changes: map[string]string{"PGBACKREST_STANZAS": "demo"}, contains: "PGBACKREST_STANZAS"},
 		{name: "cipher with barman", changes: map[string]string{"PGBACKREST_CIPHER_PASS_FILE": "/not/read"}, contains: "PGBACKREST_CIPHER_PASS_FILE"},
 		{name: "bad scope", changes: map[string]string{"BARMAN_SERVER_NAMES": "../escape"}, contains: "BARMAN_SERVER_NAMES"},
 		{name: "endpoint on gcs", changes: map[string]string{"PROVIDER": "gcs", "DESTINATION_PATH": "gs://backups/prefix", "ENDPOINT_URL": "https://example.test"}, contains: "ENDPOINT_URL"},
@@ -209,21 +208,6 @@ func TestLoadInvalidMatrix(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestLoadRejectsMoreThanScannerScopeLimit(t *testing.T) {
-	t.Parallel()
-	names := make([]string, maxConfiguredScopes+1)
-	for index := range names {
-		names[index] = fmt.Sprintf("scope-%04d", index)
-	}
-	_, err := Load(mapEnvironment(agentRepositoryEnvironment(t, map[string]string{
-		"REPOSITORY_FORMAT": "barman-cloud", "PROVIDER": "s3", "DESTINATION_PATH": "s3://backups/prefix",
-		"BARMAN_SERVER_NAMES": strings.Join(names, ","), "AWS_REGION": "eu-west-1", "STORE_CREDENTIAL_MODE": "ambient",
-	})))
-	if err == nil || !strings.Contains(err.Error(), "BARMAN_SERVER_NAMES") {
-		t.Fatalf("Load() error = %v", err)
 	}
 }
 
@@ -402,7 +386,7 @@ func TestLoadAgentCredentialProfiles(t *testing.T) {
 	if cfg.RuntimeMode != RuntimeAgent || cfg.Credentials.Mode != CredentialStaticFiles {
 		t.Fatalf("static agent config = %#v", cfg)
 	}
-	if cfg.CNPGClusterNamespace != "database-team" || cfg.CNPGClusterUID != "2f12b7d1-7e8d-4c37-a68f-233efc5f3191" || cfg.CNPGClusterName != "orders" || !reflect.DeepEqual(cfg.BarmanServerNames, []string{"orders"}) {
+	if cfg.CNPGClusterNamespace != "database-team" || cfg.CNPGClusterUID != "2f12b7d1-7e8d-4c37-a68f-233efc5f3191" || cfg.CNPGClusterName != "orders" || cfg.BarmanServerName != "orders" {
 		t.Fatalf("agent identity = %#v", cfg)
 	}
 
@@ -440,7 +424,6 @@ func TestLoadRejectsInvalidAgentRepositoryProfiles(t *testing.T) {
 		variable string
 	}{
 		{name: "unknown runtime", changes: map[string]string{"RUNTIME_MODE": "console-sidecar"}, variable: "RUNTIME_MODE"},
-		{name: "pgBackRest viewer list", changes: map[string]string{"REPOSITORY_FORMAT": "pgbackrest", "BARMAN_SERVER_NAMES": "", "PGBACKREST_STANZAS": "orders"}, variable: "PGBACKREST_STANZAS"},
 		{name: "missing server", remove: []string{"BARMAN_SERVER_NAMES"}, variable: "BARMAN_SERVER_NAMES"},
 		{name: "multiple servers", changes: map[string]string{"BARMAN_SERVER_NAMES": "orders,archive"}, variable: "BARMAN_SERVER_NAMES"},
 		{name: "missing namespace", remove: []string{"CNPG_CLUSTER_NAMESPACE"}, variable: "CNPG_CLUSTER_NAMESPACE"},
@@ -526,7 +509,7 @@ func TestLoadDefersRepositoryErrors(t *testing.T) {
 			if strings.Contains(cfg.RepositoryError.Error(), "canary") || !reflect.DeepEqual(cfg.Credentials, Credentials{}) || cfg.Endpoint != nil {
 				t.Fatalf("deferred error disclosed a value or kept adapter inputs: %v", cfg.RepositoryError)
 			}
-			if cfg.AgentName == "" || cfg.CNPGClusterUID == "" || len(cfg.BarmanServerNames) != 1 {
+			if cfg.AgentName == "" || cfg.CNPGClusterUID == "" || cfg.BarmanServerName == "" {
 				t.Fatal("process-level agent identity must still load")
 			}
 		})

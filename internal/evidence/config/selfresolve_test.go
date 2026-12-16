@@ -162,7 +162,7 @@ func TestApplyResolved(t *testing.T) {
 	}
 	cfg := ApplyResolved(base, resolved, 1730000000, nil)
 	if cfg.RepositoryError != nil || cfg.ProducerEpoch != 1730000000 || cfg.CNPGClusterUID != resolved.ClusterUID ||
-		!reflect.DeepEqual(cfg.BarmanServerNames, []string{"orders-v2"}) || cfg.DestinationBucket != "backups" || cfg.DestinationPrefix != "team-a" ||
+		cfg.BarmanServerName != "orders-v2" || cfg.DestinationBucket != "backups" || cfg.DestinationPrefix != "team-a" ||
 		cfg.Endpoint == nil || cfg.Credentials.Mode != CredentialKubernetesSecrets || cfg.Credentials.AWSKeySource == nil ||
 		cfg.Credentials.AWSRegion != defaultCompatibleS3Region {
 		t.Fatalf("resolved config = %#v", cfg)
@@ -176,7 +176,7 @@ func TestApplyResolved(t *testing.T) {
 	problem := errors.New("ObjectStoreNotFound: ObjectStore store was not found in namespace team-a")
 	failed := ApplyResolved(base, ResolvedRepository{}, 3, problem)
 	if !errors.Is(failed.RepositoryError, problem) || failed.ProducerEpoch != 3 || failed.CNPGClusterUID != unresolvedClusterUID ||
-		!reflect.DeepEqual(failed.BarmanServerNames, []string{"orders"}) || failed.Credentials.AWSKeySource != nil || failed.Destination != nil {
+		failed.BarmanServerName != "orders" || failed.Credentials.AWSKeySource != nil || failed.Destination != nil {
 		t.Fatalf("failed resolution = %#v", failed)
 	}
 
@@ -284,7 +284,7 @@ func TestApplyResolvedPgBackRest(t *testing.T) {
 	if cfg.PGBackRestRetention == nil || *cfg.PGBackRestRetention != *resolved.Retention || cfg.PGBackRestRetention == resolved.Retention {
 		t.Fatalf("resolved retention = %+v", cfg.PGBackRestRetention)
 	}
-	if cfg.RepositoryError != nil || cfg.RepositoryFormat != FormatPGBackRest || cfg.PGBackRestStanza != "orders" || len(cfg.BarmanServerNames) != 0 ||
+	if cfg.RepositoryError != nil || cfg.RepositoryFormat != FormatPGBackRest || cfg.PGBackRestStanza != "orders" || cfg.BarmanServerName != "" ||
 		cfg.PGBackRestArchiveStanza != "orders-wal" || cfg.PGBackRestRepository != 2 || string(cfg.PGBackRestCipher.value) != "synthetic-canary" ||
 		cfg.DestinationBucket != "backups" || cfg.DestinationPrefix != "orders" || cfg.Credentials.AWSKeySource == nil {
 		t.Fatalf("resolved config = %#v", cfg)

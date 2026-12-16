@@ -46,7 +46,6 @@ const (
 	defaultMaxObjectsPerScan      = 1_000_000
 	maxSecretFileBytes            = 64 * 1024
 	maxConfigFileBytes            = 1024 * 1024
-	maxConfiguredScopes           = 1_000
 )
 
 // RuntimeMode names the process surface (RUNTIME_MODE). The agent is the
@@ -108,7 +107,7 @@ const (
 // configuration names no region.
 var repositoryVariables = []string{
 	"REPOSITORY_FORMAT", "PROVIDER", "DESTINATION_PATH", "ENDPOINT_URL", "ENDPOINT_CA_FILE",
-	"BARMAN_SERVER_NAMES", "PGBACKREST_STANZAS", "PGBACKREST_CIPHER_PASS_FILE", "STORE_CREDENTIAL_MODE",
+	"BARMAN_SERVER_NAMES", "PGBACKREST_CIPHER_PASS_FILE", "STORE_CREDENTIAL_MODE",
 	"PGBACKREST_STANZA", "PGBACKREST_ARCHIVE_STANZA", "PGBACKREST_REPOSITORY",
 	"PGBACKREST_RETENTION_FULL", "PGBACKREST_RETENTION_FULL_TYPE", "PGBACKREST_RETENTION_DIFF",
 	"PGBACKREST_RETENTION_ARCHIVE", "PGBACKREST_RETENTION_ARCHIVE_TYPE",
@@ -247,7 +246,9 @@ type Config struct {
 	Endpoint          *url.URL
 	EndpointCABundle  []byte
 
-	BarmanServerNames []string
+	// BarmanServerName (BARMAN_SERVER_NAMES, one name) is the Barman server
+	// the agent reads.
+	BarmanServerName string
 	// PGBackRestCipher is the repository passphrase (repo-cipher-pass) read
 	// from PGBACKREST_CIPHER_PASS_FILE. It opens the info files only; never
 	// logged or served.
@@ -582,7 +583,7 @@ func loadRuntimeConfig(cfg *Config, getenv func(string) string) error {
 		// One stanza per agent; loadFormatConfig required PGBACKREST_STANZA.
 	case cfg.RepositoryFormat != FormatBarmanCloud:
 		return configError("REPOSITORY_FORMAT", mode+" requires barman-cloud or pgbackrest")
-	case len(cfg.BarmanServerNames) != 1:
+	case cfg.BarmanServerName == "":
 		return configError("BARMAN_SERVER_NAMES", mode+" requires exactly one server")
 	}
 	if err := loadAgentConfig(cfg, getenv); err != nil {
@@ -900,7 +901,7 @@ func ApplyResolved(cfg Config, resolved ResolvedRepository, epoch uint64, failur
 	if resolved.Provider != "" {
 		cfg.Provider = resolved.Provider
 	}
-	cfg.BarmanServerNames = []string{cfg.CNPGClusterName}
+	cfg.BarmanServerName = cfg.CNPGClusterName
 	cfg.CNPGClusterUID = resolved.ClusterUID
 	fail := func(err error) Config {
 		cfg.RepositoryError = err
@@ -923,11 +924,11 @@ func ApplyResolved(cfg Config, resolved ResolvedRepository, epoch uint64, failur
 			return fail(err)
 		}
 	} else {
-		servers, err := parseNames("BARMAN_SERVER_NAMES", resolved.ServerName)
-		if err != nil || len(servers) != 1 {
+		server, err := parseName("BARMAN_SERVER_NAMES", resolved.ServerName)
+		if err != nil || server == "" {
 			return fail(configError("BARMAN_SERVER_NAMES", "the resolved server name is not a valid scope name"))
 		}
-		cfg.BarmanServerNames = servers
+		cfg.BarmanServerName = server
 	}
 	if _, err := parseProvider(string(cfg.Provider)); err != nil {
 		// The unknown evidence still needs a provider the contract knows.
@@ -989,13 +990,12 @@ func ApplyResolved(cfg Config, resolved ResolvedRepository, epoch uint64, failur
 // stanza unless Opera's configuration names another), the repository
 // number and the cipher pass, the same fields PGBACKREST_* set.
 func applyResolvedPgBackRest(cfg *Config, resolved ResolvedRepository) error {
-	stanzas, err := parseNames("PGBACKREST_STANZA", resolved.Stanza)
-	if err != nil || len(stanzas) != 1 {
+	stanza, err := parseName("PGBACKREST_STANZA", resolved.Stanza)
+	if err != nil || stanza == "" {
 		return configError("PGBACKREST_STANZA", "the resolved stanza is not a valid scope name")
 	}
 	if resolved.ArchiveStanza != "" {
-		archive, err := parseNames("PGBACKREST_ARCHIVE_STANZA", resolved.ArchiveStanza)
-		if err != nil || len(archive) != 1 {
+		if _, err := parseName("PGBACKREST_ARCHIVE_STANZA", resolved.ArchiveStanza); err != nil {
 			return configError("PGBACKREST_ARCHIVE_STANZA", "the resolved WAL stanza is not a valid scope name")
 		}
 	}
@@ -1004,10 +1004,10 @@ func applyResolvedPgBackRest(cfg *Config, resolved ResolvedRepository) error {
 	}
 	archive := resolved.ArchiveStanza
 	if archive == "" {
-		archive = stanzas[0]
+		archive = stanza
 	}
-	cfg.RepositoryFormat, cfg.BarmanServerNames = FormatPGBackRest, nil
-	cfg.PGBackRestStanza = stanzas[0]
+	cfg.RepositoryFormat, cfg.BarmanServerName = FormatPGBackRest, ""
+	cfg.PGBackRestStanza = stanza
 	cfg.PGBackRestArchiveStanza, cfg.PGBackRestRepository = archive, resolved.Repository
 	if len(resolved.CipherPass) > 0 {
 		cfg.PGBackRestCipher = Secret{value: bytes.Clone(resolved.CipherPass)}
@@ -1124,11 +1124,7 @@ func validDNSLabel(value string, maximum int) bool {
 func LoadOS() (Config, error) { return load(os.Getenv, os.LookupEnv) }
 
 func loadFormatConfig(cfg *Config, getenv func(string) string) error {
-	barman, err := parseNames("BARMAN_SERVER_NAMES", getenv("BARMAN_SERVER_NAMES"))
-	if err != nil {
-		return err
-	}
-	stanzas, err := parseNames("PGBACKREST_STANZAS", getenv("PGBACKREST_STANZAS"))
+	barman, err := parseName("BARMAN_SERVER_NAMES", getenv("BARMAN_SERVER_NAMES"))
 	if err != nil {
 		return err
 	}
@@ -1137,9 +1133,6 @@ func loadFormatConfig(cfg *Config, getenv func(string) string) error {
 
 	switch cfg.RepositoryFormat {
 	case FormatBarmanCloud:
-		if len(stanzas) > 0 {
-			return configError("PGBACKREST_STANZAS", "does not apply to barman-cloud")
-		}
 		if cipherPath != "" {
 			return configError("PGBACKREST_CIPHER_PASS_FILE", "does not apply to barman-cloud")
 		}
@@ -1148,12 +1141,12 @@ func loadFormatConfig(cfg *Config, getenv func(string) string) error {
 				return configError(variable, "does not apply to barman-cloud")
 			}
 		}
-		cfg.BarmanServerNames = barman
+		cfg.BarmanServerName = barman
 	case FormatPGBackRest:
-		if len(barman) > 0 {
+		if barman != "" {
 			return configError("BARMAN_SERVER_NAMES", "does not apply to pgbackrest")
 		}
-		if err := loadPGBackRestScope(cfg, stanzas, getenv); err != nil {
+		if err := loadPGBackRestScope(cfg, getenv); err != nil {
 			return err
 		}
 		if cipherPath != "" {
@@ -1169,12 +1162,7 @@ func loadFormatConfig(cfg *Config, getenv func(string) string) error {
 
 // loadPGBackRestScope: the agent reads exactly one stanza,
 // PGBACKREST_STANZA, with its WAL under PGBACKREST_ARCHIVE_STANZA when set.
-// PGBACKREST_STANZAS, the removed viewer's list, is refused rather than
-// ignored.
-func loadPGBackRestScope(cfg *Config, stanzas []string, getenv func(string) string) error {
-	if len(stanzas) > 0 {
-		return configError("PGBACKREST_STANZAS", "is not supported; an agent reads one PGBACKREST_STANZA")
-	}
+func loadPGBackRestScope(cfg *Config, getenv func(string) string) error {
 	stanza := getenv("PGBACKREST_STANZA")
 	if stanza == "" {
 		return configError("PGBACKREST_STANZA", "required in "+string(cfg.RuntimeMode))
@@ -1280,10 +1268,7 @@ func (c Config) ScopeName() string {
 		stanza, _ := c.PGBackRestScope()
 		return stanza
 	}
-	if len(c.BarmanServerNames) == 1 {
-		return c.BarmanServerNames[0]
-	}
-	return ""
+	return c.BarmanServerName
 }
 
 // PGBackRestScope is the stanza the agent reads (PGBackRestStanza,
@@ -1312,10 +1297,10 @@ func (c Config) ScopePrefixes() []string {
 		}
 		return []string{"archive/" + archive + "/", "backup/" + stanza + "/"}
 	}
-	if len(c.BarmanServerNames) != 1 {
+	if c.BarmanServerName == "" {
 		return nil
 	}
-	return []string{c.BarmanServerNames[0] + "/"}
+	return []string{c.BarmanServerName + "/"}
 }
 
 func loadCredentials(cfg *Config, getenv func(string) string) error {
@@ -1781,27 +1766,20 @@ func validateListenAddr(raw string) error {
 	return nil
 }
 
-func parseNames(variable, raw string) ([]string, error) {
+// parseName reads one scope name; empty when unset. A comma-separated list
+// is refused: an agent reads one Barman server or one stanza.
+func parseName(variable, raw string) (string, error) {
 	if raw == "" {
-		return nil, nil
+		return "", nil
 	}
-	seen := make(map[string]struct{})
-	for _, item := range strings.Split(raw, ",") {
-		name := strings.TrimSpace(item)
-		if name == "" || len(name) > 128 || name == "." || name == ".." || strings.ContainsAny(name, "/\\") || containsControl(name) {
-			return nil, configError(variable, "contains an invalid scope name")
-		}
-		seen[name] = struct{}{}
-		if len(seen) > maxConfiguredScopes {
-			return nil, configError(variable, "contains too many scope names")
-		}
+	if strings.Contains(raw, ",") {
+		return "", configError(variable, "must name exactly one scope")
 	}
-	result := make([]string, 0, len(seen))
-	for name := range seen {
-		result = append(result, name)
+	name := strings.TrimSpace(raw)
+	if name == "" || len(name) > 128 || name == "." || name == ".." || strings.ContainsAny(name, "/\\") || containsControl(name) {
+		return "", configError(variable, "contains an invalid scope name")
 	}
-	sort.Strings(result)
-	return result, nil
+	return name, nil
 }
 
 func parseBool(raw string, fallback bool, variable string) (bool, error) {

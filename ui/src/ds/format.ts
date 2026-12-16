@@ -25,6 +25,16 @@ export function healthRank(h: string): number {
   return i < 0 ? HEALTH_ORDER.indexOf("unknown") : i;
 }
 
+/**
+ * A verdict's sort rank with its staleness: a stale verdict ranks no better
+ * than unknown, because a stale source is never healthy (an "ok, stale" row is
+ * not known to be fine). The health and the staleness both come from Go.
+ */
+export function verdictRank(v: { health: string; stale?: boolean }): number {
+  const r = healthRank(v.health);
+  return v.stale ? Math.max(r, HEALTH_ORDER.indexOf("unknown")) : r;
+}
+
 /** A count as read ("1,500"); fractions kept to two digits. */
 export function formatNumber(n: number, locale = getLocale()): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n);

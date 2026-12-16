@@ -35,6 +35,32 @@ describe("DataTable", () => {
     expect(Math.abs(head.getBoundingClientRect().top - top)).toBeLessThan(1);
   });
 
+  test("a row focused by keyboard is never scrolled under the sticky header", async () => {
+    const many: Row[] = Array.from({ length: 200 }, (_, i) => ({ name: `row-${i}`, n: i }));
+    const linked = col.columns([
+      col.accessor("name", { header: () => "Name", cell: (c) => <a href={`#${c.getValue()}`}>{c.getValue()}</a> }),
+    ]);
+    const screen = await renderInFrame(
+      <DataTable caption="Rows" data={many} columns={linked} getRowId={(r) => r.name} />,
+    );
+    const region = screen.getByRole("region", { name: "Rows" }).element();
+    const head = region.querySelector("thead");
+    if (!head) throw new Error("no header");
+    const clears = (name: string) => {
+      const link = screen.getByRole("link", { name, exact: true }).element() as HTMLAnchorElement;
+      // Chromium centres a focused element; Firefox and Safari bring it just into view, which is
+      // where the scroll padding matters. Do that here so the padding is what is pinned.
+      link.focus({ preventScroll: true });
+      link.scrollIntoView({ block: "nearest" });
+      expect(document.activeElement).toBe(link);
+      expect(link.getBoundingClientRect().top).toBeGreaterThanOrEqual(head.getBoundingClientRect().bottom - 0.5);
+    };
+    // Down to the last row, then back up to one the header would cover without the scroll padding.
+    clears("row-199");
+    await expect.poll(() => region.scrollTop).toBeGreaterThan(0);
+    clears("row-150");
+  });
+
   test("sorting is announced with aria-sort and cycles none → ascending → descending, by keyboard too", async () => {
     const screen = await renderInFrame(
       <DataTable caption="Rows" data={data} columns={columns} getRowId={(r) => r.name} />,

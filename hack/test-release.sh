@@ -411,6 +411,17 @@ if command -v helm >/dev/null && command -v jq >/dev/null; then
 else
   echo "note: helm or jq missing; the rc dry run was not exercised"
 fi
+# image-list: the five pushed images plus pgAdmin and oauth-proxy, no tags.
+il="$(./hack/release.sh image-list "${digests}")" || fail "image-list failed"
+[[ "$(wc -l <<<"${il}")" -eq 7 ]] || fail "image-list: expected seven images: ${il}"
+grep -qE '^ghcr.io/fyannk/pgadmin@sha256:[0-9a-f]{64}$' <<<"${il}" || fail "image-list lacks pgAdmin: ${il}"
+grep -qE '^quay.io/openshift/origin-oauth-proxy@sha256:[0-9a-f]{64}$' <<<"${il}" || fail "image-list lacks oauth-proxy: ${il}"
+grep -q "^$(sed -n 1p "${digests}")$" <<<"${il}" || fail "image-list dropped a pushed image"
+! grep -q ':[0-9]' <<<"${il//@sha256:*/}" || fail "image-list kept a tag: ${il}"
+# A relatedImages entry without a digest fails.
+mkdir -p "${work}/il"
+sed '/name: oauth-proxy/{n;s/@sha256:.*//}' deploy/olm/bundle/manifests/*.clusterserviceversion.yaml > "${work}/il/csv.yaml"
+IMAGE_LIST_CSV="${work}/il/csv.yaml" expect 1 'not pinned by digest' -- ./hack/release.sh image-list "${digests}"
 # SHA256SUMS covers chart-digests.txt.
 mkdir -p "${work}/sums"
 printf x > "${work}/sums/digests.txt"

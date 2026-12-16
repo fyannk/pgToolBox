@@ -153,6 +153,81 @@ func TestRender(t *testing.T) {
 	}
 }
 
+// redactedBackup carries a tagged field, as viewmodel.BackupRow.Error.
+type redactedBackup struct {
+	Name  string `json:"name"`
+	Error string `json:"error" untrusted:"true"`
+}
+
+// Untrusted strings leave over MCP with credential-shaped text redacted,
+// on the keyed path and the tagged path, and still wrapped (#151).
+func TestRenderRedactsUntrustedText(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name  string
+		in    any
+		extra []string
+		want  string
+	}{
+		{
+			name: "URL user information in an event message",
+			in:   map[string]any{"message": "dial postgresql://u:p@h/db failed"},
+			want: `{"data":{"message":{"untrusted":"dial postgresql://[redacted]@h/db failed"}}}`,
+		},
+		{
+			name:  "a SQL PASSWORD clause in a log line",
+			in:    map[string]any{"text": "STATEMENT:  ALTER ROLE app WITH PASSWORD 'hunter2'"},
+			extra: []string{"text"},
+			want:  `{"data":{"text":{"untrusted":"STATEMENT:  ALTER ROLE app WITH [redacted]"}}}`,
+		},
+		{
+			name: "a libpq password in a tagged field",
+			in:   redactedBackup{Name: "b1", Error: "connect: host=h password=x user=u"},
+			want: `{"data":{"error":{"untrusted":"connect: host=h [redacted] user=u"},"name":"b1"}}`,
+		},
+		{
+			name: "an authentication failure names no credential and is kept",
+			in:   map[string]any{"message": `FATAL:  password authentication failed for user "app"`},
+			want: `{"data":{"message":{"untrusted":"FATAL:  password authentication failed for user \"app\""}}}`,
+		},
+		{
+			name: "trusted strings are neither wrapped nor redacted",
+			in:   map[string]any{"pod": "orders-1", "reason": "password=x"},
+			want: `{"data":{"pod":"orders-1","reason":"password=x"}}`,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			env, _, err := render(t.Context(), c.in, c.extra, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := encoded(t, env); got != c.want {
+				t.Errorf("render =\n%s\nwant\n%s", got, c.want)
+			}
+		})
+	}
+}
+
+// A result over the cap is redacted before its strings are cut, so the
+// cut cannot keep a credential the redaction would have matched.
+func TestRenderRedactsBeforeTruncation(t *testing.T) {
+	t.Parallel()
+	line := "ALTER ROLE app PASSWORD 'hunter2' " + strings.Repeat("x", 3*cutStringAt)
+	env, size, err := render(t.Context(), map[string]any{"text": line}, []string{"text"}, cutStringAt+500)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if env.Truncated == nil || env.Truncated.Strings != 1 || size > cutStringAt+500 {
+		t.Fatalf("truncated = %+v, size %d", env.Truncated, size)
+	}
+	got := encoded(t, env)
+	if strings.Contains(got, "hunter2") || !strings.Contains(got, `{"untrusted":"ALTER ROLE app [redacted] x`) {
+		t.Errorf("render = %.200s", got)
+	}
+}
+
 func TestRenderRefusesWhatCannotBeEncoded(t *testing.T) {
 	t.Parallel()
 	if _, _, err := render(t.Context(), map[string]any{"f": func() {}}, nil, 0); err == nil {

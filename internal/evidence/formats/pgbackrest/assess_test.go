@@ -17,8 +17,13 @@ package pgbackrest
 import (
 	"bytes"
 	"context"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -179,11 +184,23 @@ func TestAspectsOfRealRepositories(t *testing.T) {
 	}
 }
 
-// TestOneDamageMakesTheBackupUnusable breaks exactly one thing in the
-// plain repository and checks the reader's usability, the assessment's
-// reason and the roll-up: every unusable branch is a tested branch.
-func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
-	t.Parallel()
+// damageCase breaks exactly one thing in the plain repository and names the
+// backup it makes unusable, why, and the roll-up.
+type damageCase struct {
+	name       string
+	repository *fixtureRepository
+	options    func(*Options)
+	kind       BackupType
+	state      evidence.State
+	unusable   []UnusableReason
+	reason     string
+	overall    evidence.State
+}
+
+// oneDamageCases is the breakage table of TestOneDamageMakesTheBackupUnusable,
+// one row per UnusableReason at least (TestEveryUnusableReasonHasABreakage).
+func oneDamageCases(t *testing.T) []damageCase {
+	t.Helper()
 	plain := loadFixture(t, fixtureRoot, "plain")
 	info, _ := loadInfoPair(t, "plain")
 	diff := info.Backups[1]
@@ -207,16 +224,9 @@ func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
 		})
 	}
 
-	tests := []struct {
-		name       string
-		repository *fixtureRepository
-		options    func(*Options)
-		kind       BackupType
-		state      evidence.State
-		unusable   []UnusableReason
-		reason     string
-		overall    evidence.State
-	}{
+	brokenManifest := bytes.Replace(plain.content[manifestKey], []byte(`backup-type="diff"`), []byte(`backup-type="diff" `), 1)
+
+	return []damageCase{
 		{
 			name: "pgBackRest recorded page checksum errors",
 			repository: bothInfo(diffLine(func(line string) string {
@@ -227,9 +237,17 @@ func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
 		},
 		{
 			name:       "neither manifest verifies",
-			repository: bothManifests(bytes.Replace(plain.content[manifestKey], []byte(`backup-type="diff"`), []byte(`backup-type="diff" `), 1)),
+			repository: bothManifests(brokenManifest),
 			kind:       BackupDifferential, state: evidence.Unhealthy, unusable: []UnusableReason{UnusableManifestUnhealthy},
 			reason: "manifest does not verify", overall: evidence.Unhealthy,
+		},
+		{
+			// The first incremental depends on the differential, whose
+			// manifest does not verify; its own manifest does.
+			name:       "a dependency's manifest does not verify",
+			repository: bothManifests(brokenManifest),
+			kind:       BackupIncremental, state: evidence.Unhealthy, unusable: []UnusableReason{UnusableDependencyManifest},
+			reason: "the manifest of " + diff.Label + " does not verify", overall: evidence.Unhealthy,
 		},
 		{
 			name: "the manifest contradicts backup.info",
@@ -268,8 +286,29 @@ func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
 			})),
 			kind: BackupIncremental, state: evidence.Unhealthy, unusable: []UnusableReason{UnusableChainBroken}, overall: evidence.Unhealthy,
 		},
+		{
+			// Timeline 2 is known from its WAL only: no path can be walked.
+			name:       "the target timeline's history is missing",
+			repository: plain.without(switchHistoryKey),
+			kind:       BackupFull, state: evidence.Unknown, unusable: []UnusableReason{UnusableWALUnknown}, overall: evidence.Unknown,
+		},
+		{
+			// The full is consistent on timeline 1 but cannot follow the
+			// switch: timeline 2's first segment is gone, later ones remain.
+			name:       "the child timeline's switch segment is missing",
+			repository: plain.without(segmentKey(t, plain, switchSegmentTL2)),
+			kind:       BackupFull, state: evidence.Unhealthy, unusable: []UnusableReason{UnusableWALToTargetTimeline},
+			reason: "segment " + switchSegmentTL2 + " is not archived", overall: evidence.Unhealthy,
+		},
 	}
-	for _, test := range tests {
+}
+
+// TestOneDamageMakesTheBackupUnusable checks, for each damage, the reader's
+// usability, the assessment's reasons and the roll-up: every unusable branch
+// is a tested branch.
+func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
+	t.Parallel()
+	for _, test := range oneDamageCases(t) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			options := Options{Stanza: "demo", Generation: 1}
@@ -289,6 +328,76 @@ func TestOneDamageMakesTheBackupUnusable(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestAssessKeepsTheReadersUnusability: a backup the reader did not prove
+// usable stays unusable even when no named cause applies.
+func TestAssessKeepsTheReadersUnusability(t *testing.T) {
+	t.Parallel()
+	report := analyzeFixture(t, loadFixture(t, fixtureRoot, "plain"), "plain")
+	report.Backups[0].Usable = false
+	got := report.Assess()[0]
+	if got.Usable || got.State != evidence.Unknown || !reflect.DeepEqual(got.Unusable, []UnusableReason{UnusableWALUnknown}) {
+		t.Fatalf("assessment %+v", got)
+	}
+}
+
+// TestEveryUnusableReasonHasABreakage fails when assess.go declares an
+// UnusableReason that no damage of oneDamageCases, nor a real-fixture case
+// named here, produces.
+func TestEveryUnusableReasonHasABreakage(t *testing.T) {
+	t.Parallel()
+	covered := map[UnusableReason]string{
+		UnusableOffTargetTimeline: "TestAspectsOfRealRepositories",
+		UnusableWALToConsistency:  "TestAspectsOfRealRepositories",
+	}
+	for _, test := range oneDamageCases(t) {
+		for _, reason := range test.unusable {
+			covered[reason] = test.name
+		}
+	}
+	wire := map[string]string{} // the contract's string constants by name
+	checked := 0
+	files, _ := filepath.Glob(filepath.Join("..", "..", "..", "..", "pkg", "evidence", "v1alpha1", "*.go"))
+	for _, path := range append(files, "assess.go") { // assess.go last: it refers to wire
+		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Inspect(file, func(node ast.Node) bool {
+			spec, ok := node.(*ast.ValueSpec)
+			if !ok || len(spec.Values) != len(spec.Names) {
+				return true
+			}
+			for index, value := range spec.Values {
+				name := spec.Names[index].Name
+				if literal, ok := value.(*ast.BasicLit); ok && literal.Kind == token.STRING {
+					wire[name], _ = strconv.Unquote(literal.Value)
+				}
+				call, ok := value.(*ast.CallExpr)
+				if !ok || len(call.Args) != 1 || !isIdent(call.Fun, "UnusableReason") {
+					continue
+				}
+				selector, ok := call.Args[0].(*ast.SelectorExpr)
+				if !ok || wire[selector.Sel.Name] == "" {
+					t.Fatalf("%s is not defined from a contract constant", name)
+				}
+				checked++
+				if reason := UnusableReason(wire[selector.Sel.Name]); covered[reason] == "" {
+					t.Errorf("%s (%s) has no breakage test: add a row to oneDamageCases", name, reason)
+				}
+			}
+			return true
+		})
+	}
+	if checked == 0 {
+		t.Fatal("no UnusableReason constant found in assess.go")
+	}
+}
+
+func isIdent(expression ast.Expr, name string) bool {
+	ident, ok := expression.(*ast.Ident)
+	return ok && ident.Name == name
 }
 
 func TestCloneReportIsDeep(t *testing.T) {

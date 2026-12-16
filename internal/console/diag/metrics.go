@@ -33,7 +33,7 @@ var (
 		"1 for each check that reports a finding on a Cluster in the latest diagnostics run, by the finding's severity (note, warning, high, critical). Absent when nothing is found, when the check could not run, and when the run failed: read it with pgtoolbox_finding_checks.",
 		[]string{"cluster_namespace", "cluster", "check", "severity"}, nil)
 	checksDesc = prometheus.NewDesc("pgtoolbox_finding_checks",
-		"Checks of the latest diagnostics run of a Cluster by outcome: matched, clear, unavailable (its input is absent, forbidden, stale or not observed yet), off (its source is switched off), not_applicable (the observed versions are outside its pins).",
+		"Checks of the latest diagnostics run of a Cluster that could not run: outcome is always unavailable (its input is absent, forbidden, stale or not observed yet), 0 when none. Checks whose source is switched off are not counted.",
 		[]string{"cluster_namespace", "cluster", "outcome"}, nil)
 	runDesc = prometheus.NewDesc("pgtoolbox_finding_run_timestamp_seconds",
 		"When (Unix seconds) the latest diagnostics run of a Cluster was made.",
@@ -43,9 +43,11 @@ var (
 		[]string{"cluster_namespace", "cluster"}, nil)
 )
 
-// Check outcomes as pgtoolbox_finding_checks labels them, every one
-// exported (zero included) so that a count can be compared without
-// absent().
+// Check outcomes as outcomeLabel names them. pgtoolbox_finding_checks
+// exports only unavailable, zero included so that a rule needs no
+// absent(); the other outcomes are not read by any rule and cost a series
+// each per Cluster and replica. A check whose source is switched off is
+// off, never unavailable.
 const (
 	outcomeMatched       = "matched"
 	outcomeClear         = "clear"
@@ -53,8 +55,6 @@ const (
 	outcomeOff           = "off"
 	outcomeNotApplicable = "not_applicable"
 )
-
-var checkOutcomes = []string{outcomeMatched, outcomeClear, outcomeUnavailable, outcomeOff, outcomeNotApplicable}
 
 func outcomeLabel(c diagnose.Check) string {
 	switch c.Outcome {
@@ -110,13 +110,13 @@ func (c findingCollector) Collect(ch chan<- prometheus.Metric) {
 			failed = 1
 		}
 		ch <- prometheus.MustNewConstMetric(failedDesc, prometheus.GaugeValue, failed, ns, name)
-		counts := make(map[string]int, len(checkOutcomes))
+		unavailable := 0
 		for _, check := range run.Result.Checks {
-			counts[outcomeLabel(check)]++
+			if outcomeLabel(check) == outcomeUnavailable {
+				unavailable++
+			}
 		}
-		for _, outcome := range checkOutcomes {
-			ch <- prometheus.MustNewConstMetric(checksDesc, prometheus.GaugeValue, float64(counts[outcome]), ns, name, outcome)
-		}
+		ch <- prometheus.MustNewConstMetric(checksDesc, prometheus.GaugeValue, float64(unavailable), ns, name, outcomeUnavailable)
 		// One series per check and severity, however many findings
 		// (pods, backups) the check reported at that severity.
 		type series struct{ check, severity string }

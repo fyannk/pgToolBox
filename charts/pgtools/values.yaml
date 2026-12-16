@@ -866,9 +866,10 @@ console:
     serviceMonitor: {enabled: false, interval: 30s, labels: {}}
     # -- Create a PodMonitor: `enabled`, scrape `interval` and extra `labels`.
     podMonitor: {enabled: false, interval: 30s, labels: {}}
-    # -- Create two PrometheusRules: the MCP and MCP OAuth alerts
-    # (`files/alerts/mcp.rules.yaml`) and the diagnostics findings alerts
-    # (`files/alerts/findings.rules.yaml`): `enabled` and extra `labels` (for
+    # -- Create three PrometheusRules: the MCP and MCP OAuth alerts
+    # (`files/alerts/mcp.rules.yaml`), the diagnostics findings alerts
+    # (`files/alerts/findings.rules.yaml`) and the stale-source alert
+    # (`files/alerts/console.rules.yaml`): `enabled` and extra `labels` (for
     # the Prometheus `ruleSelector`).
     prometheusRule: {enabled: false, labels: {}}
     # -- Create a ConfigMap with the "MCP / AI assistants" Grafana dashboard

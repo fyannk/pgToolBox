@@ -58,7 +58,7 @@ version (a patch on an older line, `0.1.5` after `0.2.0`, leaves `latest` and th
 Latest badge where they are), never from `main`, and
 only after the pushed digests passed the scan. The release page attaches the two
 charts, the CLI tarballs, the two installer manifests (their images pinned by digest), one SPDX SBOM
-per image and platform (`sbom-<image>-amd64.spdx.json`, `-arm64`), `digests.txt` and `chart-digests.txt` (every reference with its digest), `SHA256SUMS` (a
+per image and platform (`sbom-<image>-amd64.spdx.json`, `-arm64`), `digests.txt` and `chart-digests.txt` (every reference with its digest), `images.txt` (every image to mirror for a disconnected install: `digests.txt` plus pgAdmin and oauth-proxy, one `repository@sha256:...` per line), `SHA256SUMS` (a
 checksum of every other attached file) and `SHA256SUMS.sigstore.json` (its keyless
 signature); its notes are the matching `CHANGELOG.md` section followed by a link to the
 commit log (the compare view with the previous release, or the history for the first).

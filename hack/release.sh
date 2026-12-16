@@ -51,6 +51,10 @@
 #   release.sh install-manifests DIGESTS VERSION
 #                               render config/default and config/console into
 #                               OUT_DIR with their images pinned by digest
+#   release.sh image-list DIGESTS
+#                               images.txt on stdout: every image a release needs
+#                               mirrored, `repository@sha256:...` per line: DIGESTS
+#                               plus pgAdmin and oauth-proxy from the bundle CSV
 #   release.sh check-public FILE...
 #                               every digest listed must be pullable anonymously
 #                               (else exit 1, naming the packages to make public)
@@ -433,6 +437,27 @@ digest_of() {
   echo "${line}"
 }
 
+# image-list DIGESTS: images.txt, for a disconnected mirror. The five images the
+# release pushes come from DIGESTS; the two third-party images the operator runs
+# (pgAdmin, oauth-proxy) are read from the relatedImages of the bundle CSV, which
+# validate-packaging holds equal to the chart's values. Tags are dropped: the
+# digest is the identity.
+cmd_image_list() {
+  local digests="${1:?usage: release.sh image-list DIGESTS}" csv name ref
+  [[ -f "${digests}" ]] || die "image-list: ${digests} is missing"
+  csv="${IMAGE_LIST_CSV:-$(ls deploy/olm/bundle/manifests/*.clusterserviceversion.yaml 2>/dev/null | head -n1)}"
+  [[ -n "${csv}" ]] || die "image-list: no ClusterServiceVersion under deploy/olm/bundle/manifests"
+  {
+    cat "${digests}"
+    for name in pgadmin oauth-proxy; do
+      ref="$(awk -v n="${name}" '$1 == "-" && $2 == "name:" && $3 == n { f = 1; next } f && $1 == "image:" { print $2; exit }' "${csv}")"
+      [[ "${ref}" =~ ^([^@]+)@(sha256:[0-9a-f]{64})$ ]] || die "image-list: relatedImages ${name} in ${csv} is not pinned by digest: '${ref}'"
+      ref="${BASH_REMATCH[1]}"
+      echo "${ref%:*}@${BASH_REMATCH[2]}"
+    done
+  } | LC_ALL=C sort -u
+}
+
 cmd_pin_chart() {
   local dir="${1:?usage: release.sh pin-chart DIR DIGESTS VERSION}" digests="${2:?}" version="${3:?}"
   local values="${dir}/values.yaml" name op con agent tmp targets
@@ -660,7 +685,7 @@ cmd_build_cli() {
 cmd_sums() {
   cd "${out_dir}"
   local -a names
-  mapfile -t names < <(ls -1 pgtoolbox-*.tgz pgtools-*.tgz pgtoolbox-cli_*.tar.gz install-*.yaml sbom-*.spdx.json digests.txt chart-digests.txt 2>/dev/null | LC_ALL=C sort)
+  mapfile -t names < <(ls -1 pgtoolbox-*.tgz pgtools-*.tgz pgtoolbox-cli_*.tar.gz install-*.yaml sbom-*.spdx.json digests.txt images.txt chart-digests.txt 2>/dev/null | LC_ALL=C sort)
   [[ ${#names[@]} -gt 0 ]] || die "nothing to checksum in ${out_dir}"
   sha256sum "${names[@]}" > SHA256SUMS
   echo "SHA256SUMS lists ${#names[@]} files"
@@ -961,6 +986,7 @@ case "${1:-}" in
   pin-refs) shift; cmd_pin_refs "$@" ;;
   verify-pins) shift; cmd_verify_pins "$@" ;;
   package-charts) shift; cmd_package_charts "$@" ;;
+  image-list) shift; cmd_image_list "$@" ;;
   install-manifests) shift; cmd_install_manifests "$@" ;;
   check) shift; cmd_check "$@" ;;
   check-module) shift; cmd_check_module "$@" ;;

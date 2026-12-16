@@ -6,9 +6,10 @@ title: Alerts and dashboard
 # Alerts and dashboard
 
 The console exports Prometheus [metrics](metrics.md). The `pgtools` chart ships
-two PrometheusRules over them, one for the [MCP endpoint](mcp.md) and its OAuth
-server, one for the [diagnostics findings](#findings), and a Grafana dashboard
-for MCP. All are off by default:
+three PrometheusRules over them, one for the [MCP endpoint](mcp.md) and its OAuth
+server, one for the [diagnostics findings](#findings), one for the
+[console's sources](#console-sources), and a Grafana dashboard for MCP. All are
+off by default:
 
 ```yaml
 console:
@@ -18,10 +19,10 @@ console:
     grafanaDashboard: {enabled: true}                                           # the sidecar's label is set
 ```
 
-The rules are the plain Prometheus files `charts/pgtools/files/alerts/mcp.rules.yaml`
-and `charts/pgtools/files/alerts/findings.rules.yaml`, so they also load into a
-Prometheus without the operator. `make rules-test` checks them with `promtool`
-against `hack/rules/mcp.rules.test.yaml` and `hack/rules/findings.rules.test.yaml`.
+The rules are the plain Prometheus files `mcp.rules.yaml`, `findings.rules.yaml`
+and `console.rules.yaml` under `charts/pgtools/files/alerts/`, so they also load
+into a Prometheus without the operator. `make rules-test` checks them with
+`promtool` against their tests under `hack/rules/`.
 
 ## MCP dashboard
 
@@ -136,7 +137,7 @@ latest run, so alerting on them does not need anyone to open the console.
 | Metric | Labels | Value |
 |---|---|---|
 | `pgtoolbox_finding` | `cluster_namespace`, `cluster`, `check`, `severity` | `1` while the check reports a finding of that severity (`note`, `warning`, `high`, `critical`); no series otherwise |
-| `pgtoolbox_finding_checks` | `cluster_namespace`, `cluster`, `outcome` | How many checks of the latest run ended `matched`, `clear`, `unavailable` (input absent, forbidden, stale or not observed yet), `off` (the source is switched off, such as log following or a metrics scrape) or `not_applicable` (outside the check's version pins); all five always exported |
+| `pgtoolbox_finding_checks` | `cluster_namespace`, `cluster`, `outcome` | How many checks of the latest run could not run: `outcome` is always `unavailable` (input absent, forbidden, stale or not observed yet), exported as `0` when none. Checks whose source is switched off, such as log following or a metrics scrape, are not counted. The other outcomes stay in the console |
 | `pgtoolbox_finding_run_failed` | `cluster_namespace`, `cluster` | `1` when the latest run failed (it then reports no finding and no check) |
 | `pgtoolbox_finding_run_timestamp_seconds` | `cluster_namespace`, `cluster` | When the latest run was made |
 
@@ -156,8 +157,8 @@ not scraped exports nothing at all: keep a target-down alert on the console
 **Cardinality.** A finding series exists only while its finding is active; one
 per check and severity, however many pods or backups the check names. Per
 watched Cluster there are at most as many finding series as checks with a
-matched finding, plus seven fixed series (five outcomes, the failure flag and
-the timestamp). The Clusters are those the console's scope already bounds
+matched finding, plus three fixed series (the unavailable count, the failure
+flag and the timestamp). The Clusters are those the console's scope already bounds
 (its namespaces); every replica, and the MCP Pod when it runs, exports its own
 copy, which the alerts collapse with `max`. Series go with their Cluster.
 
@@ -219,7 +220,7 @@ Severity `info`. A check reports a warning for an hour.
 Severity `warning`. At least one check of a Cluster could not run for 30
 minutes: its input is absent, forbidden or stale, so the console cannot say
 that what it would find is clear. Checks whose source is switched off on
-purpose (`outcome="off"`) do not count. The Cluster's diagnostics page lists
+purpose are not counted. The Cluster's diagnostics page lists
 each check that could not run and why; a `forbidden` in
 `pgtoolbox_console_cache_informer_calls_total` usually names the missing
 permission.
@@ -237,3 +238,25 @@ Severity `warning`. One replica has not run the diagnostics of a Cluster for an
 hour (the safety cadence, `DIAGNOSTICS_INTERVAL`, is at most 30 minutes). The
 alert names its scrape target (`instance`): what it exports and shows is the past. Restart it, and
 look at its log for a stuck runner (`pgtoolbox_console_runner_restarts_total`).
+
+## Console sources
+
+The console reads each source (Clusters, Pods, Backups and so on) through a
+watch per namespace. When a watch breaks, the source turns stale: the console
+keeps showing the last objects it read, marked stale with since when and
+why. `pgtoolbox_console_cache_source_namespaces{source,state}` counts
+the watched namespaces per source and state ([metrics](metrics.md)), so a watch
+that breaks without anyone opening the console still shows.
+
+### PgToolBoxConsoleSourceStale
+
+Severity `warning`. A source has been stale in at least one namespace for 10
+minutes: `max by (namespace, source)` of the stale count is above 0, where
+`namespace` is the console's own. The console shows the past for that source,
+and the diagnostics that read it report `unavailable`. The console log and
+`pgtoolbox_console_cache_informer_calls_total{source}` name the failing call:
+an `error` outcome points at the API server or the network, `forbidden` at a
+permission the console's ServiceAccount lost. Fix it; the next successful list
+or watch makes the source live again and the alert resolves. A source that is
+forbidden, not installed or disabled from the start is not stale and does not
+fire.

@@ -74,12 +74,12 @@ func projectPGBackRest(source inventory.Snapshot, options Options, canonical evi
 			return Publication{}, errors.New("project evidence publication: snapshot is not confined to the configured stanzas")
 		}
 	}
-	if len(source.BarmanCatalog.Backups) != 0 || len(source.BarmanWAL.Servers) != 0 || len(source.BarmanRecovery.Servers) != 0 || !source.TotalsKnown && len(source.PGBackRest) != 0 || len(source.PGBackRest) > 1 {
+	if len(source.BarmanCatalog.Backups) != 0 || len(source.BarmanWAL.Servers) != 0 || len(source.BarmanRecovery.Servers) != 0 || !source.TotalsKnown && source.PGBackRest != nil {
 		return Publication{}, errors.New("project evidence publication: the source carries evidence of another profile")
 	}
 	report := pgbackrest.Report{Stanza: stanza, ArchiveStanza: archive, State: evidence.Unknown, Reason: "no completed scan"}
-	if len(source.PGBackRest) == 1 {
-		report = source.PGBackRest[0]
+	if source.PGBackRest != nil {
+		report = *source.PGBackRest
 		if report.Stanza != stanza || report.ArchiveStanza != archive {
 			return Publication{}, errors.New("project evidence publication: cross-scope pgBackRest evidence")
 		}

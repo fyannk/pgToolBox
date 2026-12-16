@@ -320,21 +320,19 @@ func TestProjectPGBackRestRefusesForeignEvidence(t *testing.T) {
 	t.Parallel()
 	source := scanFixture(t, pgbackrestfixture.Load(t, "plain"), nil)
 	tests := map[string]func(*inventory.Snapshot, *Options){
-		"another stanza's report": func(snapshot *inventory.Snapshot, _ *Options) { snapshot.PGBackRest[0].Stanza = "other" },
+		"another stanza's report": func(snapshot *inventory.Snapshot, _ *Options) { snapshot.PGBackRest.Stanza = "other" },
 		"another archive stanza":  func(_ *inventory.Snapshot, options *Options) { options.PGBackRestArchiveStanza = "other" },
 		"a Barman identity": func(_ *inventory.Snapshot, options *Options) {
 			options.Repository.Format, options.Repository.ScopeKind = "barman-cloud", "barman-server"
 		},
 		"another scope name": func(_ *inventory.Snapshot, options *Options) { options.Repository.ScopeName = "orders" },
-		"two reports": func(snapshot *inventory.Snapshot, _ *Options) {
-			snapshot.PGBackRest = append(snapshot.PGBackRest, snapshot.PGBackRest[0])
-		},
 	}
 	for name, mutate := range tests {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			copied, options := source, pgbackrestOptions()
-			copied.PGBackRest = []pgbackrest.Report{pgbackrest.CloneReport(source.PGBackRest[0])}
+			report := pgbackrest.CloneReport(*source.PGBackRest)
+			copied.PGBackRest = &report
 			mutate(&copied, &options)
 			if _, err := Project(copied, options); err == nil {
 				t.Fatal("projected foreign evidence")

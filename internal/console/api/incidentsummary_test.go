@@ -15,6 +15,8 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"net/http"
 	"os"
@@ -288,6 +290,42 @@ func TestClusterSummaryRoute(t *testing.T) {
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the summary lacks %q:\n%s", want, body)
+		}
+	}
+}
+
+// diagFailingSource fails the diagnostics read with an error quoting
+// internals.
+type diagFailingSource struct{ FixtureSource }
+
+func (diagFailingSource) Diagnostics(context.Context, string, string) (viewmodel.Diagnostics, error) {
+	return viewmodel.Diagnostics{}, errors.New("dial tcp 10.0.0.7:443: connection refused")
+}
+
+// A summary whose diagnostics cannot be read is still served, says so,
+// and never carries the error's text.
+func TestClusterSummaryRouteDiagnosticsUnread(t *testing.T) {
+	t.Parallel()
+	h, _ := New(Deps{Source: diagFailingSource{}, Authz: FixtureAuthorizer{}, PublicURL: "https://console.example.com", Now: func() time.Time { return fixtures.Now }})
+	w := call(t, h, FixturePrincipal(), "/api/v1/namespaces/team-a/clusters/billing/summary")
+	if w.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", w.Code, w.Body)
+	}
+	if ct := w.Header().Get("Content-Type"); ct != "text/markdown; charset=utf-8" {
+		t.Fatalf("content type %q", ct)
+	}
+	body := w.Body.String()
+	for _, want := range []string{
+		"**Cluster `billing` in namespace `team-a`: critical**",
+		"**Findings**: the diagnostics could not be read; no finding is not a clean bill of health.",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the summary lacks %q:\n%s", want, body)
+		}
+	}
+	for _, leak := range []string{"10.0.0.7", "dial tcp"} {
+		if strings.Contains(body, leak) {
+			t.Errorf("the summary carries the error text %q:\n%s", leak, body)
 		}
 	}
 }

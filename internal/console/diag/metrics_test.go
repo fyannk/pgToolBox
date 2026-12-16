@@ -52,19 +52,15 @@ func TestFindingMetrics(t *testing.T) {
 		want   string
 	}{
 		{
-			name:   "active findings, and every check outcome counted",
+			name:   "active findings, and the checks that could not run counted",
 			engine: func(diagnose.Input) diagnose.Result { return matched },
 			want: `
 # HELP pgtoolbox_finding 1 for each check that reports a finding on a Cluster in the latest diagnostics run, by the finding's severity (note, warning, high, critical). Absent when nothing is found, when the check could not run, and when the run failed: read it with pgtoolbox_finding_checks.
 # TYPE pgtoolbox_finding gauge
 pgtoolbox_finding{check="image-pull",cluster="orders",cluster_namespace="a",severity="critical"} 1
 pgtoolbox_finding{check="wal-archiving",cluster="orders",cluster_namespace="a",severity="high"} 1
-# HELP pgtoolbox_finding_checks Checks of the latest diagnostics run of a Cluster by outcome: matched, clear, unavailable (its input is absent, forbidden, stale or not observed yet), off (its source is switched off), not_applicable (the observed versions are outside its pins).
+# HELP pgtoolbox_finding_checks Checks of the latest diagnostics run of a Cluster that could not run: outcome is always unavailable (its input is absent, forbidden, stale or not observed yet), 0 when none. Checks whose source is switched off are not counted.
 # TYPE pgtoolbox_finding_checks gauge
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="clear"} 1
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="matched"} 2
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="not_applicable"} 1
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="off"} 1
 pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="unavailable"} 1
 # HELP pgtoolbox_finding_run_failed 1 when the latest diagnostics run of a Cluster failed (it then reports no finding and no check), else 0.
 # TYPE pgtoolbox_finding_run_failed gauge
@@ -78,16 +74,33 @@ pgtoolbox_finding_run_timestamp_seconds{cluster="orders",cluster_namespace="a"} 
 			name:   "a failed run reports no finding and says it failed",
 			engine: func(diagnose.Input) diagnose.Result { panic("rule bug") },
 			want: `
-# HELP pgtoolbox_finding_checks Checks of the latest diagnostics run of a Cluster by outcome: matched, clear, unavailable (its input is absent, forbidden, stale or not observed yet), off (its source is switched off), not_applicable (the observed versions are outside its pins).
+# HELP pgtoolbox_finding_checks Checks of the latest diagnostics run of a Cluster that could not run: outcome is always unavailable (its input is absent, forbidden, stale or not observed yet), 0 when none. Checks whose source is switched off are not counted.
 # TYPE pgtoolbox_finding_checks gauge
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="clear"} 0
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="matched"} 0
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="not_applicable"} 0
-pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="off"} 0
 pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="unavailable"} 0
 # HELP pgtoolbox_finding_run_failed 1 when the latest diagnostics run of a Cluster failed (it then reports no finding and no check), else 0.
 # TYPE pgtoolbox_finding_run_failed gauge
 pgtoolbox_finding_run_failed{cluster="orders",cluster_namespace="a"} 1
+# HELP pgtoolbox_finding_run_timestamp_seconds When (Unix seconds) the latest diagnostics run of a Cluster was made.
+# TYPE pgtoolbox_finding_run_timestamp_seconds gauge
+pgtoolbox_finding_run_timestamp_seconds{cluster="orders",cluster_namespace="a"} 1.7952624e+09
+`,
+		},
+		{
+			name: "a check whose source is switched off is not counted as unavailable",
+			engine: func(diagnose.Input) diagnose.Result {
+				return diagnose.Result{Checks: []diagnose.Check{
+					{Name: "drills", Outcome: diagnose.CheckUnavailable, SourceOff: true},
+					{Name: "log-oom", Outcome: diagnose.CheckUnavailable, SourceOff: true},
+					{Name: "quota", Outcome: diagnose.CheckClear},
+				}}
+			},
+			want: `
+# HELP pgtoolbox_finding_checks Checks of the latest diagnostics run of a Cluster that could not run: outcome is always unavailable (its input is absent, forbidden, stale or not observed yet), 0 when none. Checks whose source is switched off are not counted.
+# TYPE pgtoolbox_finding_checks gauge
+pgtoolbox_finding_checks{cluster="orders",cluster_namespace="a",outcome="unavailable"} 0
+# HELP pgtoolbox_finding_run_failed 1 when the latest diagnostics run of a Cluster failed (it then reports no finding and no check), else 0.
+# TYPE pgtoolbox_finding_run_failed gauge
+pgtoolbox_finding_run_failed{cluster="orders",cluster_namespace="a"} 0
 # HELP pgtoolbox_finding_run_timestamp_seconds When (Unix seconds) the latest diagnostics run of a Cluster was made.
 # TYPE pgtoolbox_finding_run_timestamp_seconds gauge
 pgtoolbox_finding_run_timestamp_seconds{cluster="orders",cluster_namespace="a"} 1.7952624e+09

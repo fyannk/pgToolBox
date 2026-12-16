@@ -146,7 +146,7 @@ func newWithFactoryVersion(ctx context.Context, cfg config.Config, logger *slog.
 	scannerCache := &evidencePublishingCache{cache: cache, engine: engine}
 	var worker interface{ Run(context.Context) }
 	if reader != nil {
-		configuredScopes := cfg.BarmanServerNames
+		configuredScopes := []string{cfg.BarmanServerName}
 		var pgbackrestOptions *inventory.PGBackRestOptions
 		if cfg.RepositoryFormat == config.FormatPGBackRest {
 			stanza, archive := cfg.PGBackRestScope()

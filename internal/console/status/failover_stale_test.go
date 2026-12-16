@@ -16,8 +16,13 @@ package status
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
+
+	cnpgv1 "github.com/cloudnative-pg/api/pkg/api/v1"
+
+	"github.com/fyannk/pgToolBox/internal/console/cache"
 )
 
 // TestFailoverRehearsalStaleSweep: the rehearsal rests on one sweep; under
@@ -44,5 +49,35 @@ func TestFailoverRehearsalStaleSweep(t *testing.T) {
 	}
 	if stale.Failover.DataLoss == "none" {
 		t.Errorf("a stale sweep still says no loss: %+v", stale.Failover)
+	}
+}
+
+// TestFailoverRehearsalDistributedReplicaCluster: a Cluster that is a
+// replica by the distributed topology (replica.self differs from
+// replica.primary, replica.enabled unset) is rehearsed as a replica
+// cluster, as CloudNativePG's Cluster.IsReplica reads it.
+func TestFailoverRehearsalDistributedReplicaCluster(t *testing.T) {
+	const note = "This is a replica cluster: the promoted instance becomes the new designated primary and keeps replicating from the source."
+	for _, tc := range []struct {
+		name          string
+		self, primary string
+		want          bool
+	}{
+		{"self is not the primary", "orders", "orders-east", true},
+		{"self is the primary", "orders", "orders", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svc := newScreenService(t)
+			g, err := svc.gather(context.Background(), cache.ClusterKey{Namespace: "team-a", Name: "orders"}, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g.cluster = g.cluster.DeepCopy()
+			g.cluster.Spec.ReplicaCluster = &cnpgv1.ReplicaClusterConfiguration{Self: tc.self, Primary: tc.primary, Source: "orders-east"}
+			got := slices.Contains(svc.failover(g, now).Notes, note)
+			if got != tc.want {
+				t.Fatalf("replica-cluster note %v, want %v", got, tc.want)
+			}
+		})
 	}
 }

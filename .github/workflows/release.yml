@@ -500,6 +500,10 @@ jobs:
               "${SYFT}" "registry:${ref}" --platform "${platform}" -o "spdx-json=${OUT_DIR}/sbom-${name}-${platform#linux/}.spdx.json" -q
             done
           done < "${OUT_DIR}/digests.txt"
+      # What a disconnected install mirrors: digests.txt plus the two third-party
+      # images (pgAdmin, oauth-proxy) the operator runs.
+      - name: Write images.txt
+        run: ./hack/release.sh image-list "${OUT_DIR}/digests.txt" > "${OUT_DIR}/images.txt"
       - name: Checksums, signed keyless
         run: |
           set -euo pipefail
@@ -640,7 +644,7 @@ jobs:
           gh release create "${TAG}" "${flags[@]}" \
             dist/release/pgtoolbox-*.tgz dist/release/pgtools-*.tgz dist/release/pgtoolbox-cli_*.tar.gz \
             dist/release/install-*.yaml dist/release/sbom-*.spdx.json \
-            dist/release/digests.txt dist/release/chart-digests.txt dist/release/SHA256SUMS dist/release/SHA256SUMS.sigstore.json
+            dist/release/digests.txt dist/release/images.txt dist/release/chart-digests.txt dist/release/SHA256SUMS dist/release/SHA256SUMS.sigstore.json
       # A release that points at packages nobody can pull is not a release.
       # New GHCR packages start private; if any digest is not publicly pullable
       # this step fails and the release stays a draft. Recovery: make the named

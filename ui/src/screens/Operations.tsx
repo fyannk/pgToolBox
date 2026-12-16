@@ -194,11 +194,14 @@ export function OfferCard({
           {promote && (
             <>
               <TargetPicker offer={offer} value={target} onChange={setTarget} />
-              {chosen ? (
-                <PromoteReadiness target={chosen} />
-              ) : (
-                <p className="text-caption text-muted">{m.ops_choose_first()}</p>
-              )}
+              {/* Choosing another target swaps the panel: a screen reader hears the new one. */}
+              <div aria-live="polite" data-readiness-live="">
+                {chosen ? (
+                  <PromoteReadiness key={chosen.name} target={chosen} />
+                ) : (
+                  <p className="text-caption text-muted">{m.ops_choose_first()}</p>
+                )}
+              </div>
             </>
           )}
         </ConfirmDialog>
@@ -226,7 +229,13 @@ export function OperationsView({ data, actor, onRequest }: Props) {
         )}
       </Panel>
       <Panel title={m.ops_recent()}>
-        <p className="text-caption text-muted">{data.recentScope}</p>
+        {/* The scope is long and the same every time: behind a disclosure, so the list comes first. The gaps stay in view. */}
+        {data.recentScope && (
+          <details className="text-caption text-muted">
+            <summary className="cursor-pointer text-accent">{m.ops_recent_scope()}</summary>
+            <p className="mt-1">{data.recentScope}</p>
+          </details>
+        )}
         {(data.recentGaps ?? []).map((gap) => (
           <p key={gap} role="note" className="text-caption text-health-unknown-fg">
             {m.ops_recent_gap({ gap })}
@@ -240,7 +249,7 @@ export function OperationsView({ data, actor, onRequest }: Props) {
         {recent.length === 0 ? (
           <p className="text-label text-muted">{m.ops_recent_none()}</p>
         ) : (
-          <ul className="flex flex-col gap-2 text-label">
+          <ul aria-label={m.ops_recent()} className="flex flex-col gap-2 text-label">
             {recent.map((op) => {
               // A primary change is observed, not requested: there is nothing to follow.
               const observed = op.kind === "primaryChange";

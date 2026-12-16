@@ -147,3 +147,39 @@ func TestCompareNeverCallsTheUnseenTheSame(t *testing.T) {
 		}
 	}
 }
+
+// TestCompareReplicaMode: a Cluster that is a replica by the distributed
+// topology (replica.enabled unset) does not read the same as one that is
+// not; the derived value says where it comes from.
+func TestCompareReplicaMode(t *testing.T) {
+	t.Parallel()
+	mk := func(r *cnpgv1.ReplicaClusterConfiguration) *gathered {
+		c := &cnpgv1.Cluster{}
+		c.Name = "orders"
+		c.Spec.ReplicaCluster = r
+		return &gathered{cluster: c, readable: map[string]bool{}}
+	}
+	enabled := true
+	for _, tc := range []struct {
+		name string
+		r    *cnpgv1.ReplicaClusterConfiguration
+		want viewmodel.CompareValue
+	}{
+		{"no replica section", nil, viewmodel.CompareValue{State: "unset"}},
+		{"enabled declared", &cnpgv1.ReplicaClusterConfiguration{Enabled: &enabled}, viewmodel.CompareValue{State: "set", Value: "true"}},
+		{"distributed, self is not the primary", &cnpgv1.ReplicaClusterConfiguration{Primary: "orders-east"}, viewmodel.CompareValue{State: "set", Value: "true (from replica.self and replica.primary)"}},
+		{"distributed, self is the primary", &cnpgv1.ReplicaClusterConfiguration{Self: "orders", Primary: "orders"}, viewmodel.CompareValue{State: "set", Value: "false (from replica.self and replica.primary)"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, f := range instanceFields {
+				if f.key == "spec.replica.enabled" {
+					if got := f.read(mk(tc.r)); got != tc.want {
+						t.Fatalf("got %+v, want %+v", got, tc.want)
+					}
+					return
+				}
+			}
+			t.Fatal("no spec.replica.enabled row")
+		})
+	}
+}

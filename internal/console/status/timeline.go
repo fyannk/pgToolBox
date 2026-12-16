@@ -63,6 +63,7 @@ func (s *Service) ClusterFacts(ctx context.Context, key cache.ClusterKey) (timel
 	f := timeline.ClusterFacts{
 		Namespace: key.Namespace, Name: key.Name, UID: string(c.UID),
 		Phase: bound(c.Status.Phase), PhaseReason: bound(c.Status.PhaseReason), CurrentPrimary: c.Status.CurrentPrimary,
+		TargetPrimary: c.Status.TargetPrimary,
 	}
 	if ts := c.Status.CurrentPrimaryTimestamp; ts != "" && len(ts) < 64 {
 		if t, err := time.Parse(time.RFC3339Nano, ts); err == nil {

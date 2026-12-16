@@ -174,10 +174,16 @@ var instanceFields = []field{
 	{"spec.failoverDelay", func(g *gathered) viewmodel.CompareValue { return int32Value(g.cluster.Spec.FailoverDelay) }},
 	{"spec.switchoverDelay", func(g *gathered) viewmodel.CompareValue { return int32Value(g.cluster.Spec.MaxSwitchoverDelay) }},
 	{"spec.replica.enabled", func(g *gathered) viewmodel.CompareValue {
-		if g.cluster.Spec.ReplicaCluster == nil {
+		r := g.cluster.Spec.ReplicaCluster
+		switch {
+		case r == nil:
 			return set("")
+		case r.Enabled == nil:
+			// The distributed topology: CloudNativePG derives the mode
+			// from replica.self and replica.primary.
+			return set(strconv.FormatBool(cnpgstatus.IsReplicaCluster(g.cluster)) + " (from replica.self and replica.primary)")
 		}
-		return boolPtr(g.cluster.Spec.ReplicaCluster.Enabled)
+		return boolPtr(r.Enabled)
 	}},
 }
 

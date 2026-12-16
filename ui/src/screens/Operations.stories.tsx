@@ -74,6 +74,32 @@ export const ConfirmPromote: Story = {
   },
 };
 
+/** Choosing another target swaps the readiness panel inside a polite live region, so a screen reader hears it. */
+export const PromoteReadinessAnnounced: Story = {
+  args: {
+    data: {
+      ...operationsOperator,
+      offers: (operationsOperator.offers ?? []).map((o) =>
+        o.kind === "promote"
+          ? { ...o, targets: (o.targets ?? []).map((t) => ({ ...t, eligible: true, blockers: [] })) }
+          : o,
+      ),
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Promote a replica/ }));
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("alertdialog");
+    const region = dialog.querySelector<HTMLElement>("[aria-live='polite'][data-readiness-live]");
+    if (!region) throw new Error("no live region around the readiness panel");
+    await expect(region).toHaveTextContent("Choose an instance first.");
+    await userEvent.click(within(dialog).getByRole("radio", { name: /orders-2/ }));
+    await expect(within(region).getByRole("heading", { name: "Readiness of orders-2" })).toBeVisible();
+    await userEvent.click(within(dialog).getByRole("radio", { name: /orders-3/ }));
+    await expect(within(region).getByRole("heading", { name: "Readiness of orders-3" })).toBeVisible();
+    await expect(region).not.toHaveTextContent("Readiness of orders-2");
+  },
+};
+
 /** A refused request (409) stays in the dialog with its reason. */
 export const Refused: Story = {
   args: {
@@ -177,6 +203,24 @@ export const RecentEveryOrigin: Story = {
   },
 };
 export const RecentEveryOriginDark = dark(RecentEveryOrigin);
+/** On a phone (375 px): the rows wrap, nothing scrolls sideways; the list has a name and the scope is one line until opened. */
+export const RecentEveryOriginPhone: Story = {
+  args: RecentEveryOrigin.args,
+  parameters: {
+    viewport: { options: { phone375: { name: "Phone 375", styles: { width: "375px", height: "812px" } } } },
+  },
+  globals: { viewport: { value: "phone375", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("list", { name: "Recent operations" })).toBeVisible();
+    const scope = canvasElement.querySelector("details");
+    await expect(scope).not.toBeNull();
+    await expect(scope?.open).toBe(false);
+    await expect(canvas.getByText("What this list covers")).toBeVisible();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.clientWidth).toBeLessThanOrEqual(375);
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
 export const Empty: Story = { args: { data: { ...operationsOperator, offers: [], recent: [] } } };
 const screen = { render: () => <OperationsScreen namespace="team-a" cluster="orders" /> };
 export const Loading: Story = { ...screen, parameters: { msw: handlersFor("loading") } };

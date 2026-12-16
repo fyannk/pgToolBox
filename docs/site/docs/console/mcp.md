@@ -511,7 +511,7 @@ error (`403 Forbidden`), never data.
 | `events` | the Kubernetes events of the Cluster | `namespace`, `name` |
 | `compare` | the comparison of two Clusters | `leftNamespace`, `leftName`, `rightNamespace`, `rightName` |
 | `digests` | the weekly digests | optional `id` |
-| `instance_logs` | the bounded log tail (never a stream); only when logs are served | `namespace`, `name`, `pod`, optional `container`, `previous`, `lines` (default 200, at most 500) |
+| `instance_logs` | the bounded log tail (never a stream); only when logs are served; credential-shaped text is replaced by `[redacted]` (read the pod log with kubectl for the verbatim line) | `namespace`, `name`, `pod`, optional `container`, `previous`, `lines` (default 200, at most 500) |
 | `operation_status` | an operation's status; only when operations are served | `operationId` |
 | `search_docs` | this documentation, at the console's own version (BM25 over its sections) | `query`, optional `limit` (default 8, at most 25) |
 | `read_doc` | one page of it, as Markdown | `path` (from `search_docs`) |

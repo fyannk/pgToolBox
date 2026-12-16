@@ -20,6 +20,7 @@ import (
 	"slices"
 
 	"github.com/fyannk/pgToolBox/internal/evidence/evidence"
+	evidencev1alpha1 "github.com/fyannk/pgToolBox/pkg/evidence/v1alpha1"
 )
 
 // This file turns a Report into the agent's four-state vocabulary: one state
@@ -30,22 +31,23 @@ import (
 // recovery window. The reader's own Report.State is kept for its golden
 // tests; the agent publishes this one.
 
-// UnusableReason is why a backup is not usable. The values are the
-// evidence contract's (pkg/evidence/v1alpha1 Unusable*).
+// UnusableReason is why a backup is not usable.
 type UnusableReason string
 
-// The unusable reasons.
+// The unusable reasons, each defined from the evidence contract's code
+// (pkg/evidence/v1alpha1 Unusable*) so that the two cannot drift. Every one
+// has a breakage test (TestEveryUnusableReasonHasABreakage).
 const (
-	UnusableChainBroken          UnusableReason = "chain-broken"
-	UnusableManifestUnhealthy    UnusableReason = "manifest-unhealthy"
-	UnusableManifestUnknown      UnusableReason = "manifest-unknown"
-	UnusableManifestNotInspected UnusableReason = "manifest-not-inspected"
-	UnusableDependencyManifest   UnusableReason = "dependency-manifest-not-verified"
-	UnusableBackupError          UnusableReason = "backup-error"
-	UnusableWALToConsistency     UnusableReason = "wal-to-consistency-missing"
-	UnusableWALUnknown           UnusableReason = "wal-unknown"
-	UnusableWALToTargetTimeline  UnusableReason = "wal-to-target-timeline-missing"
-	UnusableOffTargetTimeline    UnusableReason = "off-target-timeline"
+	UnusableChainBroken          = UnusableReason(evidencev1alpha1.UnusableChainBroken)
+	UnusableManifestUnhealthy    = UnusableReason(evidencev1alpha1.UnusableManifestUnhealthy)
+	UnusableManifestUnknown      = UnusableReason(evidencev1alpha1.UnusableManifestUnknown)
+	UnusableManifestNotInspected = UnusableReason(evidencev1alpha1.UnusableManifestNotInspected)
+	UnusableDependencyManifest   = UnusableReason(evidencev1alpha1.UnusableDependencyManifest)
+	UnusableBackupError          = UnusableReason(evidencev1alpha1.UnusableBackupError)
+	UnusableWALToConsistency     = UnusableReason(evidencev1alpha1.UnusableWALToConsistency)
+	UnusableWALUnknown           = UnusableReason(evidencev1alpha1.UnusableWALUnknown)
+	UnusableWALToTargetTimeline  = UnusableReason(evidencev1alpha1.UnusableWALToTargetTimeline)
+	UnusableOffTargetTimeline    = UnusableReason(evidencev1alpha1.UnusableOffTargetTimeline)
 )
 
 // Assessment is one backup's state, its reason and, when it is not usable,

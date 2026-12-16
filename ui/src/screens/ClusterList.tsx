@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { useListClusters } from "../api/generated/endpoints/clusters/clusters";
 import type { ClusterListView as ClusterListData, ClusterRow, NamespaceState } from "../api/generated/model";
-import { healthRank } from "../ds/format";
+import { useLive } from "../api/live";
+import { useDocumentTitle } from "../app/useDocumentTitle";
+import { healthRank, verdictRank } from "../ds/format";
 import { asHealth, HEALTH_GLYPH, healthWord } from "../ds/health";
 import { Reported } from "../ds/NotReported";
 import { type Columns, columnHelper, DataTable, type SortingState } from "../ds/patterns/DataTable/DataTable";
@@ -95,7 +97,7 @@ const columns: Columns<ClusterRow> = col.columns([
       );
     },
   }),
-  col.accessor((r) => healthRank(r.verdict.health), {
+  col.accessor((r) => verdictRank(r.verdict), {
     id: "verdict",
     header: () => m.col_verdict(),
     sortFn: "alphanumeric",
@@ -184,14 +186,33 @@ function NamespaceNotices({ namespaces }: { namespaces: NamespaceState[] | null 
   );
 }
 
+/** No sort in the URL: worst verdict first, so the rows that need a person are on top. */
+const DEFAULT_SORT: SortingState = [{ id: "verdict", desc: true }];
+/** The URL's word for "no sort" (the server's namespace/name order), distinct from the default. */
+const UNSORTED = "none";
+
 function parseSort(sort: string | undefined): SortingState {
-  if (!sort) return [];
+  if (!sort) return DEFAULT_SORT;
+  if (sort === UNSORTED) return [];
   const desc = sort.startsWith("-");
   return [{ id: desc ? sort.slice(1) : sort, desc }];
 }
-function formatSort(s: SortingState): string | undefined {
+function formatSort(s: SortingState): string {
   const first = s[0];
-  return first ? `${first.desc ? "-" : ""}${first.id}` : undefined;
+  return first ? `${first.desc ? "-" : ""}${first.id}` : UNSORTED;
+}
+
+/** Unknown or worse, staleness counted: the console cannot say these are fine (Go's digest needsAttention). */
+const ATTENTION_RANK = healthRank("unknown");
+
+/**
+ * The tab says how many Clusters need attention, but only while the live
+ * stream is up: a count that may be stale would be false calm.
+ */
+function useFleetTitle(items: ClusterRow[]) {
+  const live = useLive().status === "live";
+  const count = items.filter((r) => verdictRank(r.verdict) >= ATTENTION_RANK).length;
+  useDocumentTitle(live ? m.title_fleet_count({ count }) : m.title_fleet());
 }
 
 export type ClusterListViewProps = {
@@ -228,6 +249,7 @@ function selectColumn(selected: string[], toggle: (key: string) => void) {
 export function ClusterListView({ data, q, sort, onSearchChange }: ClusterListViewProps) {
   const filterId = useId();
   const items = data.items ?? [];
+  useFleetTitle(items);
   const [selected, setSelected] = useState<string[]>([]);
   const withSelect = useMemo(
     () =>

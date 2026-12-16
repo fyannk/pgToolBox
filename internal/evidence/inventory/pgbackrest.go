@@ -16,7 +16,6 @@ package inventory
 
 import (
 	"context"
-	"errors"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -58,25 +57,21 @@ func clonePGBackRestOptions(options *PGBackRestOptions) *PGBackRestOptions {
 // pgbackrestBuilder streams the listing into the stanza's collector.
 type pgbackrestBuilder struct {
 	options    PGBackRestOptions
-	previous   map[string]pgbackrest.Report
+	previous   *pgbackrest.Report
 	generation uint64
 	collector  *pgbackrest.Collector
 }
 
-func newPGBackRestBuilder(options PGBackRestOptions, previous []pgbackrest.Report, generation uint64) *pgbackrestBuilder {
-	builder := &pgbackrestBuilder{
-		options: options, generation: generation,
-		previous: make(map[string]pgbackrest.Report, len(previous)),
+// newPGBackRestBuilder keeps previous, the last published report, only when
+// it is the same stanza's.
+func newPGBackRestBuilder(options PGBackRestOptions, previous *pgbackrest.Report, generation uint64) *pgbackrestBuilder {
+	if previous != nil && previous.Stanza != options.Stanza {
+		previous = nil
 	}
-	for _, report := range previous {
-		builder.previous[report.Stanza] = report
-	}
+	builder := &pgbackrestBuilder{options: options, previous: previous, generation: generation}
 	collectorOptions := pgbackrest.Options{
 		Stanza: options.Stanza, ArchiveStanza: options.ArchiveStanza, Passphrase: options.Passphrase,
-		MaxManifests: options.MaxManifests, Generation: generation,
-	}
-	if report, ok := builder.previous[options.Stanza]; ok {
-		collectorOptions.Previous = &report
+		MaxManifests: options.MaxManifests, Generation: generation, Previous: previous,
 	}
 	builder.collector = pgbackrest.NewCollector(collectorOptions)
 	return builder
@@ -91,7 +86,7 @@ func (b *pgbackrestBuilder) add(object store.Object) {
 // analyze reads the stanza and returns its report. A split archive stanza
 // gets its StanzaSplit finding here, and the stanza its comparison with the
 // configured retention.
-func (b *pgbackrestBuilder) analyze(ctx context.Context, reader store.Reader) []pgbackrest.Report {
+func (b *pgbackrestBuilder) analyze(ctx context.Context, reader store.Reader) *pgbackrest.Report {
 	report := b.collector.Analyze(ctx, reader)
 	if ctx.Err() != nil {
 		return nil
@@ -100,25 +95,9 @@ func (b *pgbackrestBuilder) analyze(ctx context.Context, reader store.Reader) []
 		report.AddFinding(pgbackrest.StanzaSplitFinding(report.Stanza, report.ArchiveStanza))
 	}
 	if b.options.Retention != nil {
-		var previous *pgbackrest.Report
-		if value, ok := b.previous[report.Stanza]; ok {
-			previous = &value
-		}
-		report.ApplyRetention(*b.options.Retention, previous)
+		report.ApplyRetention(*b.options.Retention, b.previous)
 	}
-	return []pgbackrest.Report{report}
-}
-
-func validatePGBackRestReports(reports []pgbackrest.Report) error {
-	if len(reports) > 1 {
-		return errors.New("inventory snapshot holds more than one pgBackRest stanza")
-	}
-	for index, report := range reports {
-		if report.Stanza == "" || (index > 0 && reports[index-1].Stanza >= report.Stanza) {
-			return errors.New("pgBackRest reports are not uniquely sorted by stanza")
-		}
-	}
-	return nil
+	return &report
 }
 
 // applyPGBackRestEvidence sets the capabilities and the snapshot state from
@@ -138,21 +117,22 @@ func applyPGBackRestEvidence(snapshot *Snapshot) {
 		{evidence.RecoveryCoverage, func(a pgbackrest.Aspects) pgbackrest.Aspect { return a.Coverage }},
 		{evidence.RetentionExpectation, func(a pgbackrest.Aspects) pgbackrest.Aspect { return a.Retention }},
 	}
-	aspects := make([]pgbackrest.Aspects, len(snapshot.PGBackRest))
-	for index, report := range snapshot.PGBackRest {
-		aspects[index] = report.Aspects()
+	var aspects *pgbackrest.Aspects
+	if snapshot.PGBackRest != nil {
+		value := snapshot.PGBackRest.Aspects()
+		aspects = &value
 	}
 	for _, slot := range slots {
 		state, reason := evidence.Unknown, "no pgBackRest stanza observed"
-		if len(aspects) == 1 {
-			aspect := slot.aspect(aspects[0])
+		if aspects != nil {
+			aspect := slot.aspect(*aspects)
 			state, reason = aspect.State, aspect.Reason
 		}
 		setCapabilityState(snapshot, slot.id, state, boundReason(reason))
 	}
 	state, reason := evidence.Unknown, "no pgBackRest stanza observed"
-	if len(aspects) == 1 {
-		state, reason = aspects[0].Overall.State, aspects[0].Overall.Reason
+	if aspects != nil {
+		state, reason = aspects.Overall.State, aspects.Overall.Reason
 	}
 	snapshot.Evidence.State, snapshot.Evidence.Reason = state, reason
 }

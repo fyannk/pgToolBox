@@ -169,8 +169,8 @@ operator:
       bearerTokenSecret: {name: "", key: token}
     # -- Create a PrometheusRule with the operator's alerts
     # (`files/alerts/operator.rules.yaml`: a watched namespace left out at
-    # start): `enabled` and extra `labels` (for the Prometheus
-    # `ruleSelector`).
+    # start, a Stalled object, access that outlives its PgAccessRequest):
+    # `enabled` and extra `labels` (for the Prometheus `ruleSelector`).
     prometheusRule: {enabled: false, labels: {}}
 
   # Availability of the operator pods.

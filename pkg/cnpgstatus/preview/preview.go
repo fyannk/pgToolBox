@@ -770,9 +770,7 @@ func (s storage) size() (q *resource.Quantity, ok bool) {
 			text = string(raw)
 		}
 	}
-	// A quantity is computed to its full magnitude: a longer exponent is
-	// megabytes of digits.
-	if len(text) > 64 || longExponent.MatchString(text) {
+	if cnpgstatus.QuantityTooCostly(text) {
 		return nil, false
 	}
 	parsed, err := resource.ParseQuantity(text)
@@ -781,8 +779,6 @@ func (s storage) size() (q *resource.Quantity, ok bool) {
 	}
 	return &parsed, true
 }
-
-var longExponent = regexp.MustCompile(`[eE][+-]?[0-9]{4,}$`)
 
 // image is a rolling update, or a major upgrade when the major moves.
 func (p *Preview) image(key string, before, after *cluster) {
