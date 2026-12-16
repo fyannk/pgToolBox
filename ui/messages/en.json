@@ -464,6 +464,7 @@
   "ops_recent_none": "No recent operation is recorded on this Cluster's objects, observed by this console or remembered by this console replica.",
   "ops_recent_observed": "observed by this console, not necessarily requested",
   "ops_recent_primary_change": "primary change",
+  "ops_recent_scope": "What this list covers",
   "ops_recent_source": "Source: {source}",
   "ops_request": "Request…",
   "ops_requires": "Needs: {verbs}",

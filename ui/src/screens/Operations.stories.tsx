@@ -203,6 +203,24 @@ export const RecentEveryOrigin: Story = {
   },
 };
 export const RecentEveryOriginDark = dark(RecentEveryOrigin);
+/** On a phone (375 px): the rows wrap, nothing scrolls sideways; the list has a name and the scope is one line until opened. */
+export const RecentEveryOriginPhone: Story = {
+  args: RecentEveryOrigin.args,
+  parameters: {
+    viewport: { options: { phone375: { name: "Phone 375", styles: { width: "375px", height: "812px" } } } },
+  },
+  globals: { viewport: { value: "phone375", isRotated: false } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("list", { name: "Recent operations" })).toBeVisible();
+    const scope = canvasElement.querySelector("details");
+    await expect(scope).not.toBeNull();
+    await expect(scope?.open).toBe(false);
+    await expect(canvas.getByText("What this list covers")).toBeVisible();
+    const doc = canvasElement.ownerDocument.documentElement;
+    await expect(doc.clientWidth).toBeLessThanOrEqual(375);
+    await expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  },
+};
 export const Empty: Story = { args: { data: { ...operationsOperator, offers: [], recent: [] } } };
 const screen = { render: () => <OperationsScreen namespace="team-a" cluster="orders" /> };
 export const Loading: Story = { ...screen, parameters: { msw: handlersFor("loading") } };
