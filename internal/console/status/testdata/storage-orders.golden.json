@@ -8,6 +8,7 @@
   "requests": [
     {
       "role": "PG_DATA",
+      "size": "20Gi",
       "provenance": {
         "origin": "operator",
         "source": "Cluster.spec.storage",

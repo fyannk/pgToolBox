@@ -118,6 +118,46 @@ func sizingRules() []diagnose.Rule {
 			LinkLabel: "Diagnostics",
 		},
 		{
+			ID:        "pg-wal-over-volume",
+			Component: diagnose.ComponentPostgreSQL,
+			Layer:     diagnose.LayerPostgreSQL,
+			Severity:  diagnose.SeverityHigh,
+			Describes: "max_wal_size, wal_keep_size or a bounded max_slot_wal_keep_size above 80% of the volume pg_wal lives on",
+			Summary:   "PostgreSQL is allowed to keep more WAL than its volume comfortably holds.",
+			Detail: "pg_wal holds the WAL since the last checkpoint (up to about max_wal_size, a soft limit passed " +
+				"under write bursts), the wal_keep_size kept for standbys (512MB unless the Cluster sets it: " +
+				"CloudNativePG's default) and what replication slots retain up to max_slot_wal_keep_size. All " +
+				"three count back from the current position, so the largest is what the volume must hold, with " +
+				"room to spare. A full WAL volume stops the instance; on the primary it stops every write. When " +
+				"there is no walStorage, pg_wal shares the data volume and the data takes part of that room. The " +
+				"sizes are the declared ones: a volume grown by hand or by an autoGrow build is larger than declared.",
+			When: diagnose.WALOverVolume{},
+			NextSteps: "Lower the setting named in the finding, or grow walStorage.size (storage.size without " +
+				"walStorage); CloudNativePG expands the volume claims when the storage class allows expansion.",
+			Link:      "/diagnostics",
+			LinkLabel: "Diagnostics",
+		},
+		{
+			ID:        "pg-wal-slots-unbounded",
+			Component: diagnose.ComponentPostgreSQL,
+			Layer:     diagnose.LayerPostgreSQL,
+			Severity:  diagnose.SeverityNote,
+			Describes: "high-availability replication slots with max_slot_wal_keep_size = -1 (unbounded)",
+			Summary:   "Replication slots may keep WAL without limit: a stalled replica can fill the primary's WAL volume.",
+			Detail: "CloudNativePG keeps a replication slot on the primary for every replica by default " +
+				"(replicationSlots.highAvailability). A slot keeps every WAL segment its replica has not " +
+				"received, and with max_slot_wal_keep_size = -1 (PostgreSQL's default) nothing ever releases " +
+				"them: a replica that is down, unschedulable or far behind lets WAL pile up until the primary's " +
+				"WAL volume is full and the primary stops. A bound makes PostgreSQL invalidate the slot instead; " +
+				"the replica then catches up from the WAL archive, or is re-cloned when it cannot.",
+			When: diagnose.WALSlotsUnbounded{},
+			NextSteps: "Set max_slot_wal_keep_size in spec.postgresql.parameters to what the WAL volume can spare " +
+				"beyond max_wal_size, and keep WAL archiving working so that a replica whose slot was invalidated " +
+				"can catch up. It applies on reload.",
+			Link:      "/diagnostics",
+			LinkLabel: "Diagnostics",
+		},
+		{
 			ID:        "pg-memory-parameter-unparsable",
 			Component: diagnose.ComponentPostgreSQL,
 			Layer:     diagnose.LayerPostgreSQL,

@@ -86,7 +86,7 @@
         "id": "diagnostics",
         "health": "ok",
         "label": "Diagnostics",
-        "detail": "0 critical, 0 high, 0 warning, 0 note; 78 checks could not run",
+        "detail": "0 critical, 0 high, 0 warning, 1 note; 78 checks could not run",
         "provenance": {
           "origin": "console",
           "source": "diagnostics",
@@ -328,7 +328,7 @@
     "critical": 0,
     "high": 0,
     "warning": 0,
-    "note": 0,
+    "note": 1,
     "unavailable": 78,
     "runAt": "2026-10-29T12:00:00Z"
   },

@@ -24,6 +24,7 @@ import (
 
 	cnpgv1 "github.com/cloudnative-pg/api/pkg/api/v1"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/runtime"
 
 	"github.com/fyannk/pgToolBox/pkg/cnpgstatus"
@@ -190,7 +191,35 @@ func postgresSizing(cluster *cnpgv1.Cluster) observe.PostgresSizing {
 	if b := cluster.Spec.Bootstrap; b != nil && b.InitDB != nil && b.InitDB.WalSegmentSize > 0 {
 		sizing.WALSegmentBytes = int64(b.InitDB.WalSegmentSize) << 20
 	}
+	if cluster.Spec.WalStorage != nil {
+		sizing.WALVolumeBytes = storageBytes(*cluster.Spec.WalStorage)
+	} else {
+		sizing.WALOnDataVolume = true
+		sizing.WALVolumeBytes = storageBytes(cluster.Spec.StorageConfiguration)
+	}
+	sizing.HASlotsEnabled = true
+	if rs := cluster.Spec.ReplicationSlots; rs != nil && rs.HighAvailability != nil && rs.HighAvailability.Enabled != nil {
+		sizing.HASlotsEnabled = *rs.HighAvailability.Enabled
+	}
 	return sizing
+}
+
+// storageBytes is a volume's declared size: size, else the PVC
+// template's storage request (CloudNativePG lets size override the
+// template). 0 when neither parses.
+func storageBytes(s cnpgv1.StorageConfiguration) int64 {
+	if s.Size != "" {
+		if q, err := resource.ParseQuantity(s.Size); err == nil {
+			return q.Value()
+		}
+		return 0
+	}
+	if t := s.PersistentVolumeClaimTemplate; t != nil {
+		if q, ok := t.Resources.Requests[corev1.ResourceStorage]; ok {
+			return q.Value()
+		}
+	}
+	return 0
 }
 
 // backupArchiverPlugin reports plugin-based archiving: an enabled plugin

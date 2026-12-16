@@ -49,7 +49,7 @@
             "id": "diagnostics",
             "health": "critical",
             "label": "Diagnostics",
-            "detail": "2 critical, 0 high, 0 warning, 0 note; 78 checks could not run",
+            "detail": "2 critical, 0 high, 0 warning, 1 note; 79 checks could not run",
             "provenance": {
               "origin": "console",
               "source": "diagnostics",
@@ -97,8 +97,8 @@
         "critical": 2,
         "high": 0,
         "warning": 0,
-        "note": 0,
-        "unavailable": 78,
+        "note": 1,
+        "unavailable": 79,
         "runAt": "2026-10-29T12:00:00Z"
       },
       "version": {
@@ -211,7 +211,7 @@
         "critical": 0,
         "high": 0,
         "warning": 0,
-        "note": 0,
+        "note": 1,
         "unavailable": 78,
         "runAt": "2026-10-29T12:00:00Z"
       },

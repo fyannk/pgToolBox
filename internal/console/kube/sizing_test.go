@@ -78,3 +78,40 @@ func TestConvertClusterReadsTheSizing(t *testing.T) {
 		t.Errorf("bare Cluster sizing = %+v, want read with nothing declared", facts.Sizing)
 	}
 }
+
+// TestConvertClusterReadsTheWALVolume proves where the WAL advisor's
+// volume comes from: walStorage when declared, else the data volume;
+// size over the PVC template's request; an unparsable size read as
+// unknown; HA slots on unless disabled.
+func TestConvertClusterReadsTheWALVolume(t *testing.T) {
+	t.Parallel()
+	template := map[string]any{"resources": map[string]any{"requests": map[string]any{"storage": "30Gi"}}}
+	cases := []struct {
+		name   string
+		spec   map[string]any
+		bytes  int64
+		onData bool
+		ha     bool
+	}{
+		{"bare", map[string]any{}, 0, true, true},
+		{"data volume only", map[string]any{"storage": map[string]any{"size": "10Gi"}}, 10 << 30, true, true},
+		{"walStorage wins", map[string]any{"storage": map[string]any{"size": "10Gi"}, "walStorage": map[string]any{"size": "2Gi"}}, 2 << 30, false, true},
+		{"template request", map[string]any{"walStorage": map[string]any{"pvcTemplate": template}}, 30 << 30, false, true},
+		{"size over template", map[string]any{"walStorage": map[string]any{"size": "5Gi", "pvcTemplate": template}}, 5 << 30, false, true},
+		{"unparsable size", map[string]any{"walStorage": map[string]any{"size": "lots"}}, 0, false, true},
+		{"HA slots off", map[string]any{"replicationSlots": map[string]any{"highAvailability": map[string]any{"enabled": false}}}, 0, true, false},
+	}
+	for _, c := range cases {
+		facts, err := convertCluster(map[string]any{
+			"apiVersion": "postgresql.cnpg.io/v1", "kind": "Cluster",
+			"metadata": map[string]any{"name": "orders"}, "spec": c.spec,
+		})
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		s := facts.Sizing
+		if s.WALVolumeBytes != c.bytes || s.WALOnDataVolume != c.onData || s.HASlotsEnabled != c.ha {
+			t.Errorf("%s: volume %d on data %v HA %v, want %d %v %v", c.name, s.WALVolumeBytes, s.WALOnDataVolume, s.HASlotsEnabled, c.bytes, c.onData, c.ha)
+		}
+	}
+}
