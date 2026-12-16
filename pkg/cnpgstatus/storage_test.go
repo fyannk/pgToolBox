@@ -151,6 +151,14 @@ func TestForkAutoGrow(t *testing.T) {
 	if g := got["tbs-hist"]; g.MaxBytes == nil || *g.MaxBytes != 1<<40 || g.Threshold != 90 {
 		t.Errorf("tbs-hist = %+v", g)
 	}
+	// A size whose parse would cost seconds is not parsed: it reads as
+	// a size that does not parse, its text kept.
+	for _, maxSize := range []string{"1e-99999999", "1e9999", "1" + strings.Repeat("0", 62) + "Gi"} {
+		g := ForkAutoGrow(map[string]any{"spec": map[string]any{"storage": map[string]any{"autoGrow": map[string]any{"maxSize": maxSize}}}})["pgdata"]
+		if g.MaxBytes != nil || g.MaxSize != maxSize {
+			t.Errorf("maxSize %q: %+v, want no bytes and the text kept", maxSize, g)
+		}
+	}
 	if len(ForkAutoGrow(map[string]any{"spec": map[string]any{"storage": map[string]any{"size": "1Gi"}}})) != 0 {
 		t.Error("an upstream Cluster has autoGrow")
 	}

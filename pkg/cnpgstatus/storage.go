@@ -15,6 +15,7 @@
 package cnpgstatus
 
 import (
+	"regexp"
 	"slices"
 
 	cnpgv1 "github.com/cloudnative-pg/api/pkg/api/v1"
@@ -225,6 +226,16 @@ type AutoGrow struct {
 	Step      string `json:"step,omitempty"`
 }
 
+// QuantityTooCostly reports a quantity text not to hand to
+// resource.ParseQuantity: a quantity is computed to its full magnitude,
+// so a long exponent is megabytes of digits and seconds of CPU
+// (1e-99999999 takes tens of seconds).
+func QuantityTooCostly(text string) bool {
+	return len(text) > 64 || longExponent.MatchString(text)
+}
+
+var longExponent = regexp.MustCompile(`[eE][+-]?[0-9]{4,}$`)
+
 // ForkAutoGrow reads the autoGrow stanzas of a raw Cluster object, keyed
 // by the volume name of /pg/status volumeUsages: pgdata
 // (spec.storage), wal (spec.walStorage), tbs-<name>
@@ -242,10 +253,14 @@ func ForkAutoGrow(object map[string]any) map[string]AutoGrow {
 		grow := AutoGrow{}
 		if maxSize, ok := raw["maxSize"].(string); ok {
 			grow.MaxSize = bound(maxSize, maxAnnotationValue)
-			if q, err := resource.ParseQuantity(maxSize); err == nil && q.Sign() > 0 {
-				if v, ok := q.AsInt64(); ok && v > 0 {
-					bytes := uint64(v) //nolint:gosec // v > 0: the conversion cannot wrap.
-					grow.MaxBytes = &bytes
+			// A costly text is not parsed: MaxBytes stays nil, as for one
+			// that does not parse.
+			if !QuantityTooCostly(maxSize) {
+				if q, err := resource.ParseQuantity(maxSize); err == nil && q.Sign() > 0 {
+					if v, ok := q.AsInt64(); ok && v > 0 {
+						bytes := uint64(v) //nolint:gosec // v > 0: the conversion cannot wrap.
+						grow.MaxBytes = &bytes
+					}
 				}
 			}
 		}
