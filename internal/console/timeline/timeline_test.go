@@ -254,6 +254,55 @@ func TestPrimaryCauseIsTheLatestSinceTheLastChange(t *testing.T) {
 	}
 }
 
+// TestSwitchoverToAnotherTargetIsUncertain: CloudNativePG re-targets a
+// switchover away from an unhealthy target and keeps the phase
+// "Switchover in progress"; a primary that is not the earliest target
+// seen is then probably a switchover, not certainly one.
+func TestSwitchoverToAnotherTargetIsUncertain(t *testing.T) {
+	type obs struct{ phase, target, primary string }
+	for _, tc := range []struct {
+		name      string
+		steps     []obs
+		uncertain bool
+	}{
+		{"target A, final A", []obs{
+			{"Switchover in progress", "orders-2", "orders-1"},
+			{"Cluster in healthy state", "orders-2", "orders-2"},
+		}, false},
+		{"target A re-targeted to B, final B", []obs{
+			{"Switchover in progress", "orders-2", "orders-1"},
+			{"Switchover in progress", "orders-3", "orders-1"},
+			{"Cluster in healthy state", "orders-3", "orders-3"},
+		}, true},
+		{"target A, final B, re-target not seen", []obs{
+			{"Switchover in progress", "orders-2", "orders-1"},
+			{"Cluster in healthy state", "orders-3", "orders-3"},
+		}, true},
+		{"no target read", []obs{
+			{"Switchover in progress", "", "orders-1"},
+			{"Cluster in healthy state", "", "orders-2"},
+		}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &clock{now: t0}
+			j := New(Limits{}, c)
+			r := NewRecorder(j, time.Time{})
+			r.Observe(facts("Cluster in healthy state", "orders-1"))
+			for _, o := range tc.steps {
+				c.advance(time.Minute)
+				f := facts(o.phase, o.primary)
+				f.TargetPrimary = o.target
+				r.Observe(f)
+			}
+			got := j.Query(Query{Kinds: map[Kind]bool{KindPrimary: true}})
+			equal(t, actions(got.Events), []string{"primary:switchover", "primary:firstObserved"})
+			if got.Events[0].Uncertain != tc.uncertain {
+				t.Fatalf("uncertain %v, want %v: %+v", got.Events[0].Uncertain, tc.uncertain, got.Events[0])
+			}
+		})
+	}
+}
+
 // TestHorizonIsByTime: an operator-dated event older than what a scope
 // already evicted is dropped even when its sequence is new.
 func TestHorizonIsByTime(t *testing.T) {

@@ -56,7 +56,14 @@ What the timeline will not claim:
 - **A primary change names a cause only when it saw one.** The cause is the latest
   failover or switchover phase seen since the previous change. With none seen, the
   change is "primary changed (cause not observed)"; with both seen, the latest is
-  named and marked uncertain.
+  named and marked uncertain. A switchover that ends on another instance than the
+  first target seen (CloudNativePG re-targets away from an unhealthy one) is
+  "probably a switchover". In a replica cluster, by its current `spec.replica`, the
+  change reads "designated primary changed": no instance became read-write.
+- **A slow switchover is two entries.** On the Operations screen, a promote this
+  console issued and the primary change it caused are one entry only when the change
+  lands within about 3 minutes of the request; a slower switchover shows as a timed-out
+  promote plus a separate primary change.
 - **What the memory lost is not reinvented.** When a Cluster's older events were
   evicted, or a Cluster was deleted and recreated under the same name, the next
   observations say "first observed", never "appeared" or "changed".

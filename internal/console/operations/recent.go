@@ -27,6 +27,7 @@ import (
 	"github.com/fyannk/pgToolBox/internal/console/ops"
 	"github.com/fyannk/pgToolBox/internal/console/opstate"
 	"github.com/fyannk/pgToolBox/internal/console/viewmodel"
+	"github.com/fyannk/pgToolBox/pkg/cnpgstatus"
 )
 
 // recentScope is what Recent covers, in words.
@@ -214,12 +215,18 @@ func observedChanges(o opstate.Observed, ns, cluster string) ([]recentEntry, str
 }
 
 // changeText says what the timeline saw, and no more: the cause only
-// when the announcing phase was seen, the window when the console was
-// not looking.
-func changeText(c *opstate.PrimaryChange) string {
-	text := "primary changed from " + c.From + " to " + c.To
+// when the announcing phase was seen, and that the console was not
+// looking when it was not (the row's time says when). In a replica
+// cluster currentPrimary is the designated primary: no promotion to a
+// read-write primary happened.
+func changeText(c *opstate.PrimaryChange, replica bool) string {
+	what := "primary changed "
+	if replica {
+		what = "designated primary changed "
+	}
+	text := what + "from " + c.From + " to " + c.To
 	if c.From == "" {
-		text = "primary changed to " + c.To
+		text = what + "to " + c.To
 	}
 	switch {
 	case c.Cause != "" && !c.Uncertain:
@@ -230,7 +237,7 @@ func changeText(c *opstate.PrimaryChange) string {
 		text += " (a switchover or a failover: the console did not see which)"
 	}
 	if !c.Since.IsZero() {
-		text += "; it happened while the console was not looking, after " + c.Since.UTC().Format(time.RFC3339)
+		text += "; it happened while the console was not looking"
 	}
 	return text
 }
@@ -243,10 +250,14 @@ func changeOperation(e recentEntry, st ClusterState) viewmodel.Operation {
 	if c.Reported {
 		src = "Cluster.status.currentPrimaryTimestamp"
 	}
+	replica := cnpgstatus.IsReplicaCluster(st.Cluster)
+	if replica {
+		src += "; a replica cluster by its current spec.replica, so the designated primary"
+	}
 	op := viewmodel.Operation{
 		OperationID: e.id.Encode(), Kind: viewmodel.OperationPrimaryChange, Target: e.id.Ref(), Instance: c.To,
 		AcceptedAt: c.At.UTC(), Deadline: c.At.UTC(), Phase: viewmodel.OpPhaseSettled,
-		Steps:      []viewmodel.OperationStep{{Phase: viewmodel.OpPhaseSettled, At: c.At.UTC(), Source: src, Text: changeText(c)}},
+		Steps:      []viewmodel.OperationStep{{Phase: viewmodel.OpPhaseSettled, At: c.At.UTC(), Source: src, Text: changeText(c, replica)}},
 		RecordedIn: e.in, RecordedFrom: e.from,
 	}
 	if st.Cluster != nil {
@@ -284,7 +295,7 @@ func (s *Service) recentOf(st ClusterState, mine []record) (_ []recentEntry, gap
 			if i := matchingChange(out, r.id); i >= 0 {
 				c := out[i].change
 				e.from = "this console replica's memory (it issued this promote); its timeline observed, at " +
-					c.At.UTC().Format(time.RFC3339) + ": " + changeText(c)
+					c.At.UTC().Format(time.RFC3339) + ": " + changeText(c, cnpgstatus.IsReplicaCluster(st.Cluster))
 				out = slices.Delete(out, i, i+1)
 			}
 		}

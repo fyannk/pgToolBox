@@ -386,9 +386,11 @@ func TestRecentListsEveryBackup(t *testing.T) {
 func TestRecentPrimaryChanges(t *testing.T) {
 	failover := opstate.PrimaryChange{From: "orders-1", To: "orders-2", At: now.Add(-time.Hour), Reported: true, Cause: "failover"}
 	unseen := opstate.PrimaryChange{From: "orders-2", To: "orders-3", At: now.Add(-time.Minute), Since: now.Add(-2 * time.Hour)}
+	retargeted := opstate.PrimaryChange{From: "orders-1", To: "orders-3", At: now.Add(-time.Minute), Reported: true, Cause: "switchover", Uncertain: true}
 	tests := []struct {
 		name     string
 		observed opstate.Observed
+		replica  *cnpgv1.ReplicaClusterConfiguration
 		promote  string // a promote this replica issued, a minute ago
 		kinds    []viewmodel.OperationKind
 		in       []viewmodel.OperationRecord
@@ -401,6 +403,21 @@ func TestRecentPrimaryChanges(t *testing.T) {
 			kinds:    []viewmodel.OperationKind{viewmodel.OperationPrimaryChange, viewmodel.OperationPrimaryChange},
 			in:       []viewmodel.OperationRecord{viewmodel.RecordTimeline, viewmodel.RecordTimeline},
 			text:     "primary changed from orders-2 to orders-3 (a switchover or a failover: the console did not see which); it happened while the console was not looking",
+		},
+		{
+			name:     "a switchover that ended on another instance than its target is probable",
+			observed: opstate.Observed{Enabled: true, Persistent: true, PrimaryChanges: []opstate.PrimaryChange{retargeted}},
+			kinds:    []viewmodel.OperationKind{viewmodel.OperationPrimaryChange},
+			in:       []viewmodel.OperationRecord{viewmodel.RecordTimeline},
+			text:     "primary changed from orders-1 to orders-3 (probably a switchover)",
+		},
+		{
+			name:     "a replica cluster changes its designated primary",
+			observed: opstate.Observed{Enabled: true, Persistent: true, PrimaryChanges: []opstate.PrimaryChange{failover}},
+			replica:  &cnpgv1.ReplicaClusterConfiguration{Primary: "orders-east", Source: "orders-east"},
+			kinds:    []viewmodel.OperationKind{viewmodel.OperationPrimaryChange},
+			in:       []viewmodel.OperationRecord{viewmodel.RecordTimeline},
+			text:     "designated primary changed from orders-1 to orders-2 (failover)",
 		},
 		{
 			name:     "the promote this replica issued and the change it caused are one entry",
@@ -434,6 +451,7 @@ func TestRecentPrimaryChanges(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			c := cluster()
+			c.Spec.ReplicaCluster = tc.replica
 			var log bytes.Buffer
 			svc := service(ClusterState{Cluster: c, Pods: pods(), BackupsListed: true, Observed: tc.observed}, &fakeWriter{c: c, pods: pods()}, &log)
 			if tc.promote != "" {
@@ -465,8 +483,11 @@ func TestRecentPrimaryChanges(t *testing.T) {
 					t.Errorf("entry %d recorded in %q, want %q", i, in[i], tc.in[i])
 				}
 			}
-			if tc.text != "" && (len(v.Recent) == 0 || !strings.HasPrefix(v.Recent[0].Steps[0].Text, tc.text)) {
+			if tc.text != "" && (len(v.Recent) == 0 || v.Recent[0].Steps[0].Text != tc.text) {
 				t.Errorf("text = %q, want %q", v.Recent[0].Steps[0].Text, tc.text)
+			}
+			if tc.replica != nil && !strings.Contains(v.Recent[0].Steps[0].Source, "a replica cluster by its current spec.replica") {
+				t.Errorf("replica-cluster change attributed to %q, want the current mode named", v.Recent[0].Steps[0].Source)
 			}
 			if len(v.Recent) > 1 && v.Recent[1].Kind == viewmodel.OperationPrimaryChange && v.Recent[1].Steps[0].Source != "Cluster.status.currentPrimaryTimestamp" {
 				t.Errorf("reported change attributed to %q", v.Recent[1].Steps[0].Source)

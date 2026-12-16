@@ -37,7 +37,7 @@ func (s *Service) failover(g *gathered, now time.Time) viewmodel.FailoverRehears
 		Sync:              cnpgstatus.SyncConfig(g.minor, g.cluster),
 		Quorum:            g.quorum,
 		QuorumReadable:    g.listed(cache.SourceFailoverQuorums),
-		ReplicaCluster:    g.cluster.Spec.ReplicaCluster != nil && g.cluster.Spec.ReplicaCluster.Enabled != nil && *g.cluster.Spec.ReplicaCluster.Enabled,
+		ReplicaCluster:    cnpgstatus.IsReplicaCluster(g.cluster),
 		FailoverDelay:     g.cluster.Spec.FailoverDelay,
 		Hibernated:        cnpgstatus.Hibernation(g.cluster).State == cnpgstatus.HibernationHibernated,
 		SynchronousCommit: declaredParameter(g.cluster.Spec.PostgresConfiguration.Parameters, "synchronous_commit"),
