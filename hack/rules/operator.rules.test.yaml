@@ -66,3 +66,103 @@ tests:
       - eval_time: 15m
         alertname: PgToolBoxOperatorNamespacesDropped
         exp_alerts: []
+  - name: a Stalled object fires after 15 minutes, once across replicas, with its kind; Stalled=False does not
+    interval: 1m
+    input_series:
+      - series: 'pgtoolbox_pgadmin_condition{namespace="team-a",name="admin",pod="pgtoolbox-a",type="Stalled",status="True"}'
+        values: '1x30'
+      - series: 'pgtoolbox_pgadmin_condition{namespace="team-a",name="admin",pod="pgtoolbox-b",type="Stalled",status="True"}'
+        values: '1x30'
+      - series: 'pgtoolbox_evidenceagent_condition{namespace="team-b",name="agent",pod="pgtoolbox-a",type="Stalled",status="True"}'
+        values: '0x30'
+      - series: 'pgtoolbox_evidenceagent_condition{namespace="team-b",name="agent",pod="pgtoolbox-a",type="Stalled",status="False"}'
+        values: '1x30'
+      - series: 'pgtoolbox_pgaccessrequest_condition{namespace="team-c",name="jane",pod="pgtoolbox-a",type="Ready",status="True"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PgToolBoxObjectStalled
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PgToolBoxObjectStalled
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: team-a, name: admin, kind: pgadmin}
+            exp_annotations:
+              summary: "The pgadmin team-a/admin is Stalled"
+              description: "Its reconciliation hit an error retrying will not fix: the operator waits for a change to the object or to what it references. The Stalled condition's message says what; fix the spec or the referenced object."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxobjectstalled"
+  - name: a Stalled access request and a Stalled evidence agent are named by kind
+    interval: 1m
+    input_series:
+      - series: 'pgtoolbox_evidenceagent_condition{namespace="team-b",name="agent",pod="pgtoolbox-a",type="Stalled",status="True"}'
+        values: '1x30'
+      - series: 'pgtoolbox_pgaccessrequest_condition{namespace="team-c",name="jane",pod="pgtoolbox-a",type="Stalled",status="True"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: PgToolBoxObjectStalled
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: team-b, name: agent, kind: evidenceagent}
+            exp_annotations:
+              summary: "The evidenceagent team-b/agent is Stalled"
+              description: "Its reconciliation hit an error retrying will not fix: the operator waits for a change to the object or to what it references. The Stalled condition's message says what; fix the spec or the referenced object."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxobjectstalled"
+          - exp_labels: {severity: warning, namespace: team-c, name: jane, kind: pgaccessrequest}
+            exp_annotations:
+              summary: "The pgaccessrequest team-c/jane is Stalled"
+              description: "Its reconciliation hit an error retrying will not fix: the operator waits for a change to the object or to what it references. The Stalled condition's message says what; fix the spec or the referenced object."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxobjectstalled"
+  - name: a RoleBinding left by a terminal request fires; an approved request's binding or a terminal request without one does not
+    interval: 1m
+    input_series:
+      # Expired with its binding still there (the delete failed).
+      - series: 'pgtoolbox_pgaccessrequest_rolebindings{namespace="team-a",name="jane",pod="pgtoolbox-a"}'
+        values: '1x20'
+      - series: 'pgtoolbox_pgaccessrequest_info{namespace="team-a",name="jane",pod="pgtoolbox-a",capability="operator",phase="Expired",subject_kind="User"}'
+        values: '1x20'
+      # Approved: the binding is the grant.
+      - series: 'pgtoolbox_pgaccessrequest_rolebindings{namespace="team-a",name="bob",pod="pgtoolbox-a"}'
+        values: '1x20'
+      - series: 'pgtoolbox_pgaccessrequest_info{namespace="team-a",name="bob",pod="pgtoolbox-a",capability="operator",phase="Approved",subject_kind="User"}'
+        values: '1x20'
+      # Revoked and cleaned up.
+      - series: 'pgtoolbox_pgaccessrequest_rolebindings{namespace="team-a",name="eve",pod="pgtoolbox-a"}'
+        values: '0x20'
+      - series: 'pgtoolbox_pgaccessrequest_info{namespace="team-a",name="eve",pod="pgtoolbox-a",capability="operator",phase="Revoked",subject_kind="User"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PgToolBoxAccessGrantOutlivesRequest
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: PgToolBoxAccessGrantOutlivesRequest
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: team-a, name: jane}
+            exp_annotations:
+              summary: "The PgAccessRequest team-a/jane is over but 1 RoleBinding(s) still grant its access"
+              description: "The request is Expired, Revoked or Denied, yet a RoleBinding it controls still exists: its subject keeps the capability. The operator log and the request's events say why the delete failed. Delete the RoleBinding labelled pgtoolbox.fyannk.dev/access-request=jane in team-a."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxaccessgrantoutlivesrequest"
+  - name: an approved request 5 minutes past its expiresAt fires; one that expires on time does not
+    interval: 1m
+    input_series:
+      # expiresAt at t=60s, still Approved: the gauge stays.
+      - series: 'pgtoolbox_pgaccessrequest_expires_timestamp_seconds{namespace="team-a",name="jane",pod="pgtoolbox-a"}'
+        values: '60x30'
+      # expiresAt at t=60s, expired by the operator at 4m: the gauge goes before the 5 minutes pass.
+      - series: 'pgtoolbox_pgaccessrequest_expires_timestamp_seconds{namespace="team-a",name="bob",pod="pgtoolbox-a"}'
+        values: '60x4'
+      # expiresAt far ahead.
+      - series: 'pgtoolbox_pgaccessrequest_expires_timestamp_seconds{namespace="team-a",name="eve",pod="pgtoolbox-a"}'
+        values: '100000x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PgToolBoxAccessRequestPastExpiry
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: PgToolBoxAccessRequestPastExpiry
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: team-a, name: jane}
+            exp_annotations:
+              summary: "The PgAccessRequest team-a/jane is still Approved after its expiresAt"
+              description: "Its grant should have ended more than 5 minutes ago and the operator has not expired it: its subject keeps the capability. Check that the operator runs and reconciles team-a."
+              runbook_url: "https://github.com/fyannk/pgToolBox/blob/main/docs/site/docs/operator/metrics.md#pgtoolboxaccessrequestpastexpiry"

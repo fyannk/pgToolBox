@@ -31,3 +31,14 @@ tests:
       - matchRegex: {path: "spec.groups[0].rules[0].annotations.description", pattern: 'eq \$labels.reason "review-failed" \}\}[^{]*then restart the operator; only a start reviews it again'}
       - matchRegex: {path: "spec.groups[0].rules[0].annotations.description", pattern: 'eq \$labels.reason "review-too-large" \}\}[^{]*then restart the operator; only a start reviews it again'}
       - notMatchRegex: {path: "spec.groups[0].rules[0].annotations.description", pattern: '\{\{ end \}\}.+'}
+  - it: renders the stalled and access-request alerts after it, keyed on the object's own namespace
+    set: {operator.metrics.prometheusRule.enabled: true}
+    asserts:
+      - equal: {path: "spec.groups[0].rules[1].alert", value: PgToolBoxObjectStalled}
+      - equal: {path: "spec.groups[0].rules[1].labels.severity", value: warning}
+      - equal: {path: "spec.groups[0].rules[2].alert", value: PgToolBoxAccessGrantOutlivesRequest}
+      - equal: {path: "spec.groups[0].rules[2].labels.severity", value: critical}
+      - equal: {path: "spec.groups[0].rules[3].alert", value: PgToolBoxAccessRequestPastExpiry}
+      - equal: {path: "spec.groups[0].rules[3].labels.severity", value: critical}
+      - notMatchRegex: {path: "spec.groups[0].rules[1].expr", pattern: exported_namespace}
+      - matchRegex: {path: "spec.groups[0].rules[3].annotations.runbook_url", pattern: "operator/metrics.md#pgtoolboxaccessrequestpastexpiry$"}

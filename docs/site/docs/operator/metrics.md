@@ -42,6 +42,10 @@ runtime metrics:
 | `pgtoolbox_evidenceagent_info` | `namespace`, `name`, `cluster`, `issuer`, `image` | One series per `EvidenceAgent`. |
 | `pgtoolbox_evidenceagent_condition` | `namespace`, `name`, `type`, `status` | 1 for the current status of each condition. |
 | `pgtoolbox_evidenceagent_producer_epoch` | `namespace`, `name` | `status.producerEpoch`. |
+| `pgtoolbox_pgaccessrequest_info` | `namespace`, `name`, `capability`, `phase`, `subject_kind` | One series per `PgAccessRequest`; never the subject's name nor the justification. |
+| `pgtoolbox_pgaccessrequest_condition` | `namespace`, `name`, `type`, `status` | 1 for the current status of each condition. |
+| `pgtoolbox_pgaccessrequest_expires_timestamp_seconds` | `namespace`, `name` | `spec.expiresAt` of an Approved request that has one; gone once the request leaves Approved. |
+| `pgtoolbox_pgaccessrequest_rolebindings` | `namespace`, `name` | RoleBindings the request controls (its label and its controller reference), whatever its phase. Above 0 on an Expired, Revoked or Denied request is access that outlived it. Absent when the RoleBindings could not be listed. |
 | `pgtoolbox_watch_namespaces_dropped` | `reason` | Namespaces of `WATCH_NAMESPACES` left out of the watch at start, per cause (a fixed set, every series exported, 0 when none): `clusters-unlistable`, the operator may not list CloudNativePG Clusters there (deleted since the install, or not bound); `permissions`, it lacks another namespaced permission of its manager role there (a narrower Role bound in place of the chart's; the log names the permission); `review-failed`, its permissions there could not be reviewed (an API server error, a reset or refused connection, or no answer in time, after the retries); `review-too-large`, its permission review answered more than 256 KiB (its RoleBindings grant the operator far more rules than its manager role). None is reviewed again before the next start. An optional API refused never counts here. Their objects are not reconciled until the namespace is back and the operator restarts ([dropped namespaces](index.md#namespaces-dropped-from-the-watch)). |
 | `pgtoolbox_optional_api_refused_namespaces` | `group`, `kind` | Per optional API, the watched namespaces whose Role refuses it while others allow it: the feature is off in those namespaces only (no namespace is left out for it). 0 when none does, or when the API is off everywhere. |
 
@@ -50,6 +54,9 @@ failed list yields no series: *absent*, not zero. The two start-up gauges
 (`pgtoolbox_watch_namespaces_dropped`, `pgtoolbox_optional_api_refused_namespaces`)
 are set once at start and change only with a restart; every replica exports
 its own.
+
+`PgToolBoxConsole` has no per-object gauges: its conditions are visible on the
+object only.
 
 ## Alerts
 
@@ -61,4 +68,41 @@ the labels your Prometheus `ruleSelector` needs.
 | Alert | Fires when | Severity |
 |---|---|---|
 | `PgToolBoxOperatorNamespacesDropped` | `max by (namespace, reason) (pgtoolbox_watch_namespaces_dropped) > 0` for 5 minutes: some tenant's objects are not reconciled. The `reason` label tells the causes apart, and the description says what to do for each (each needs a fix, then a restart); the operator log names each namespace. Runbook: [namespaces dropped from the watch](index.md#namespaces-dropped-from-the-watch). | warning |
+| `PgToolBoxObjectStalled` | A `PgAdmin`, `EvidenceAgent` or `PgAccessRequest` has `Stalled=True` for 15 minutes. The `kind` label is `pgadmin`, `evidenceagent` or `pgaccessrequest`. | warning |
+| `PgToolBoxAccessGrantOutlivesRequest` | An Expired, Revoked or Denied `PgAccessRequest` still controls a RoleBinding for 5 minutes: its subject keeps the access. | critical |
+| `PgToolBoxAccessRequestPastExpiry` | A `PgAccessRequest` is still Approved more than 5 minutes after its `expiresAt`, for 5 minutes. | critical |
 
+### PgToolBoxObjectStalled
+
+`Stalled=True` means the reconciliation hit an error that retrying cannot fix,
+such as a cross-object check that failed. The operator waits for a change to
+the object or to what it references. Read the condition's message:
+
+```sh
+kubectl -n <namespace> get <kind> <name> -o jsonpath='{.status.conditions[?(@.type=="Stalled")].message}'
+```
+
+Fix the spec or the referenced object; the next reconcile clears the condition.
+An error that keeps failing without being terminal shows as `Ready=False`
+instead, and this alert does not cover it.
+
+### PgToolBoxAccessGrantOutlivesRequest
+
+The request is over, but a RoleBinding it controls still exists, so its subject
+keeps the capability. The usual cause is a failed delete: the operator records
+the new phase even when the RoleBinding delete fails. The operator log and the
+request's events name the error. Delete the RoleBinding by hand:
+
+```sh
+kubectl -n <namespace> delete rolebinding -l pgtoolbox.fyannk.dev/access-request=<name>
+```
+
+Then fix what refused the delete, often the operator's permissions in that
+namespace.
+
+### PgToolBoxAccessRequestPastExpiry
+
+The request's `expiresAt` passed more than 5 minutes ago and it is still
+Approved: the operator has not expired it, so its RoleBinding still grants the
+capability. Check that the operator runs, holds its leader lease, and watches
+the namespace ([dropped namespaces](index.md#namespaces-dropped-from-the-watch)).

@@ -19,7 +19,9 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	pgtoolboxv1alpha1 "github.com/fyannk/pgToolBox/api/v1alpha1"
@@ -38,6 +40,9 @@ var (
 	expiryDescription = prometheus.NewDesc("pgtoolbox_pgaccessrequest_expires_timestamp_seconds",
 		"When an approved request's grant ends (spec.expiresAt), for requests that have one.",
 		[]string{"namespace", "name"}, nil)
+	roleBindingsDescription = prometheus.NewDesc("pgtoolbox_pgaccessrequest_rolebindings",
+		"RoleBindings the request controls (its label and controller reference), whatever its phase: above 0 on a terminal request is access that outlived it.",
+		[]string{"namespace", "name"}, nil)
 )
 
 const scrapeTimeout = 5 * time.Second
@@ -52,9 +57,12 @@ func (c Collector) Describe(descriptions chan<- *prometheus.Desc) {
 	descriptions <- infoDescription
 	descriptions <- conditionDescription
 	descriptions <- expiryDescription
+	descriptions <- roleBindingsDescription
 }
 
-// Collect implements prometheus.Collector. A failed list yields no series.
+// Collect implements prometheus.Collector. A failed list yields no series:
+// a failed RoleBinding list drops only the rolebindings series, never
+// reporting 0 for bindings it could not see.
 func (c Collector) Collect(metrics chan<- prometheus.Metric) {
 	ctx, cancel := context.WithTimeout(context.Background(), scrapeTimeout)
 	defer cancel()
@@ -62,8 +70,13 @@ func (c Collector) Collect(metrics chan<- prometheus.Metric) {
 	if err := c.Reader.List(ctx, &list); err != nil {
 		return
 	}
+	bindings, bindingsListed := c.controlledBindings(ctx)
 	for i := range list.Items {
 		r := &list.Items[i]
+		if bindingsListed {
+			metrics <- prometheus.MustNewConstMetric(roleBindingsDescription, prometheus.GaugeValue,
+				float64(bindings[bindingKey{namespace: r.Namespace, name: r.Name, uid: r.UID}]), r.Namespace, r.Name)
+		}
 		metrics <- prometheus.MustNewConstMetric(infoDescription, prometheus.GaugeValue, 1,
 			r.Namespace, r.Name, string(r.Spec.Capability), string(r.Phase()), string(r.Spec.Subject.Kind))
 		if r.Spec.ExpiresAt != nil && r.Phase() == pgtoolboxv1alpha1.AccessPhaseApproved {
@@ -79,4 +92,31 @@ func (c Collector) Collect(metrics chan<- prometheus.Metric) {
 			}
 		}
 	}
+}
+
+// bindingKey names the request a RoleBinding belongs to: the request's label
+// and its controller reference, the two checks of Reconciler.bindings.
+type bindingKey struct {
+	namespace, name string
+	uid             types.UID
+}
+
+// controlledBindings counts the cached RoleBindings per controlling request,
+// with one list for every request. A binding carrying the request label
+// without the request as its controller is not counted.
+func (c Collector) controlledBindings(ctx context.Context) (map[bindingKey]int, bool) {
+	var list rbacv1.RoleBindingList
+	if err := c.Reader.List(ctx, &list, client.HasLabels{pgtoolboxv1alpha1.LabelAccessRequest}); err != nil {
+		return nil, false
+	}
+	counts := make(map[bindingKey]int, len(list.Items))
+	for i := range list.Items {
+		b := &list.Items[i]
+		owner := metav1.GetControllerOfNoCopy(b)
+		if owner == nil || owner.Kind != "PgAccessRequest" {
+			continue
+		}
+		counts[bindingKey{namespace: b.Namespace, name: b.Labels[pgtoolboxv1alpha1.LabelAccessRequest], uid: owner.UID}]++
+	}
+	return counts, true
 }
