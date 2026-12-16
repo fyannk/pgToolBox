@@ -120,8 +120,11 @@ of that Pod costs tens of seconds
 
 ## Air-gapped installs
 
-The runtime fetches nothing. Mirror the images listed in the
-[release page](../release.md#what-a-release-contains), set `global.imageRegistry`
+The runtime fetches nothing. Mirror the images in `images.txt`, attached to
+each [release](../release.md#what-a-release-contains): the pgToolBox images and
+the third-party pgAdmin and oauth-proxy images, one `repository@sha256:...` per
+line (for example `skopeo copy --all docker://$ref docker://$MIRROR/${ref#*/}`
+per line). Set `global.imageRegistry`
 (pgtools) and the operator's image values, and prefer digests
 (`console.image.digest`; `operator.console.image.digest`,
 `operator.evidenceAgent.image`, `operator.pgAdmin.image`).
