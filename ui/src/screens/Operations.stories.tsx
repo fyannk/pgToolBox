@@ -74,6 +74,32 @@ export const ConfirmPromote: Story = {
   },
 };
 
+/** Choosing another target swaps the readiness panel inside a polite live region, so a screen reader hears it. */
+export const PromoteReadinessAnnounced: Story = {
+  args: {
+    data: {
+      ...operationsOperator,
+      offers: (operationsOperator.offers ?? []).map((o) =>
+        o.kind === "promote"
+          ? { ...o, targets: (o.targets ?? []).map((t) => ({ ...t, eligible: true, blockers: [] })) }
+          : o,
+      ),
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /Promote a replica/ }));
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("alertdialog");
+    const region = dialog.querySelector<HTMLElement>("[aria-live='polite'][data-readiness-live]");
+    if (!region) throw new Error("no live region around the readiness panel");
+    await expect(region).toHaveTextContent("Choose an instance first.");
+    await userEvent.click(within(dialog).getByRole("radio", { name: /orders-2/ }));
+    await expect(within(region).getByRole("heading", { name: "Readiness of orders-2" })).toBeVisible();
+    await userEvent.click(within(dialog).getByRole("radio", { name: /orders-3/ }));
+    await expect(within(region).getByRole("heading", { name: "Readiness of orders-3" })).toBeVisible();
+    await expect(region).not.toHaveTextContent("Readiness of orders-2");
+  },
+};
+
 /** A refused request (409) stays in the dialog with its reason. */
 export const Refused: Story = {
   args: {

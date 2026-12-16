@@ -194,11 +194,14 @@ export function OfferCard({
           {promote && (
             <>
               <TargetPicker offer={offer} value={target} onChange={setTarget} />
-              {chosen ? (
-                <PromoteReadiness target={chosen} />
-              ) : (
-                <p className="text-caption text-muted">{m.ops_choose_first()}</p>
-              )}
+              {/* Choosing another target swaps the panel: a screen reader hears the new one. */}
+              <div aria-live="polite" data-readiness-live="">
+                {chosen ? (
+                  <PromoteReadiness key={chosen.name} target={chosen} />
+                ) : (
+                  <p className="text-caption text-muted">{m.ops_choose_first()}</p>
+                )}
+              </div>
             </>
           )}
         </ConfirmDialog>
