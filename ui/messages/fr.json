@@ -684,6 +684,7 @@
   "copy_named": "Copier {what}",
   "incident_summary_copy": "Copier en Markdown",
   "incident_summary_copy_label": "Copier en Markdown : le résumé d'incident de {cluster}",
+  "incident_summary_flavour": "CommonMark (GitHub, GitLab, Mattermost) ; Slack affiche certains échappements tels quels",
   "incident_summary_copying": "Rendu du résumé…",
   "incident_summary_copied": "Copié : le verdict, ses constats et leurs sources, prêts pour le canal d'incident.",
   "incident_summary_manual": "Le presse-papiers a refusé : le résumé est sélectionné ci-dessous, copiez-le à la main.",
