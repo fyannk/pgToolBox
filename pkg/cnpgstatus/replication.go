@@ -190,8 +190,8 @@ func SyncConfig(minor Minor, c *cnpgv1.Cluster) SyncReading {
 		return SyncReading{Mode: SyncModeNone}
 	}
 	reading := SyncReading{
-		MinSync: c.Spec.MinSyncReplicas,
-		MaxSync: c.Spec.MaxSyncReplicas,
+		MinSync: c.Spec.MinSyncReplicas, //nolint:staticcheck // SA1019: legacy min/maxSyncReplicas still configure clusters until CloudNativePG removes them in 1.33
+		MaxSync: c.Spec.MaxSyncReplicas, //nolint:staticcheck // SA1019: legacy min/maxSyncReplicas still configure clusters until CloudNativePG removes them in 1.33
 	}
 	if s := c.Spec.PostgresConfiguration.Synchronous; s != nil {
 		reading.Mode = SyncModeExplicit
@@ -208,7 +208,7 @@ func SyncConfig(minor Minor, c *cnpgv1.Cluster) SyncReading {
 		reading.FailureDomainKeysUnreadable = minor.atLeast(Minor131)
 		return reading
 	}
-	if c.Spec.MaxSyncReplicas > 0 {
+	if c.Spec.MaxSyncReplicas > 0 { //nolint:staticcheck // SA1019: legacy min/maxSyncReplicas still configure clusters until CloudNativePG removes them in 1.33
 		reading.Mode = SyncModeLegacy
 		reading.Method = "any"
 		return reading
