@@ -105,9 +105,10 @@ export const listOperations = async (namespace: string,
 
 export const getListOperationsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/operations`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listOperations>>, ErrorModel>;
     }
 
 
@@ -127,7 +128,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOperations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOperations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> }
 }
 
 export type ListOperationsQueryResult = NonNullable<Awaited<ReturnType<typeof listOperations>>>
@@ -148,7 +149,7 @@ export function useListOperations<TData = Awaited<ReturnType<typeof listOperatio
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> }
 /**
  * The operations offered to you here, each with the API server's answer for its verbs, the preconditions not met now, the typed confirmation it needs and, for promote, the replica roster with eligibility; and the operations this console replica issued.
  * @summary What you may do with a Cluster
@@ -163,7 +164,7 @@ export function useListOperations<TData = Awaited<ReturnType<typeof listOperatio
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> }
 /**
  * The operations offered to you here, each with the API server's answer for its verbs, the preconditions not met now, the typed confirmation it needs and, for promote, the replica roster with eligibility; and the operations this console replica issued.
  * @summary What you may do with a Cluster
@@ -172,7 +173,7 @@ export function useListOperations<TData = Awaited<ReturnType<typeof listOperatio
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOperations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> }
 /**
  * The operations offered to you here, each with the API server's answer for its verbs, the preconditions not met now, the typed confirmation it needs and, for promote, the replica roster with eligibility; and the operations this console replica issued.
  * @summary What you may do with a Cluster
@@ -181,11 +182,11 @@ export function useListOperations<TData = Awaited<ReturnType<typeof listOperatio
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOperations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> } {
 
   const queryOptions = getListOperationsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOperations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -301,9 +302,10 @@ export const getOperation = async (id: string, options?: Parameters<typeof apiFe
 
 
 export const getGetOperationQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/operations/${id}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getOperation>>, ErrorModel>;
     }
 
 
@@ -322,7 +324,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOperation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOperation>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> }
 }
 
 export type GetOperationQueryResult = NonNullable<Awaited<ReturnType<typeof getOperation>>>
@@ -342,7 +344,7 @@ export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> }
 /**
  * The operation's phase ladder, each step attributed to the field that showed it, resolved by any console replica from the Cluster's current state. timedOut means no outcome was reported before the deadline, not that it failed; notObservable means CloudNativePG reports no outcome for this operation at all (reload).
  * @summary Track an operation
@@ -356,7 +358,7 @@ export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> }
 /**
  * The operation's phase ladder, each step attributed to the field that showed it, resolved by any console replica from the Cluster's current state. timedOut means no outcome was reported before the deadline, not that it failed; notObservable means CloudNativePG reports no outcome for this operation at all (reload).
  * @summary Track an operation
@@ -364,7 +366,7 @@ export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>
 export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>, TError = ErrorModel>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> }
 /**
  * The operation's phase ladder, each step attributed to the field that showed it, resolved by any console replica from the Cluster's current state. timedOut means no outcome was reported before the deadline, not that it failed; notObservable means CloudNativePG reports no outcome for this operation at all (reload).
  * @summary Track an operation
@@ -372,11 +374,11 @@ export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>
 export function useGetOperation<TData = Awaited<ReturnType<typeof getOperation>>, TError = ErrorModel>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> } {
 
   const queryOptions = getGetOperationQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOperation>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
