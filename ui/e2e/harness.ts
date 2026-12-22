@@ -5,15 +5,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 export const NOW = new Date("2026-10-29T12:00:00Z");
 
 export type Scenario =
-  | "default"
-  | "loading"
-  | "unavailable"
-  | "forbidden"
-  | "reauth"
-  | "partial"
-  | "empty"
-  | "streamDown"
-  | "mcpOff";
+  "default" | "loading" | "unavailable" | "forbidden" | "reauth" | "partial" | "empty" | "streamDown" | "mcpOff";
 
 type Options = { theme: "light" | "dark"; scenario: Scenario };
 
