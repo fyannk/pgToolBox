@@ -5,7 +5,7 @@ go 1.26.6
 toolchain go1.27.5
 
 require (
-	github.com/grpc-ecosystem/grpc-health-probe v0.4.63
+	github.com/grpc-ecosystem/grpc-health-probe v0.4.64
 	github.com/operator-framework/operator-registry v1.74.0
 )
 
