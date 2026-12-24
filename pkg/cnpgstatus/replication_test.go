@@ -59,15 +59,15 @@ func TestSyncConfig(t *testing.T) {
 	if got := SyncConfig(Minor130, nil); got.Mode != SyncModeNone {
 		t.Errorf("nil: %+v", got)
 	}
-	legacy := &cnpgv1.Cluster{Spec: cnpgv1.ClusterSpec{MinSyncReplicas: 1, MaxSyncReplicas: 2}}
+	legacy := &cnpgv1.Cluster{Spec: cnpgv1.ClusterSpec{MinSyncReplicas: 1, MaxSyncReplicas: 2}} //nolint:staticcheck // SA1019: legacy min/maxSyncReplicas still configure clusters until CloudNativePG removes them in 1.33
 	if got := SyncConfig(Minor130, legacy); got.Mode != SyncModeLegacy || got.Method != "any" || got.MinSync != 1 || got.MaxSync != 2 {
 		t.Errorf("legacy: %+v", got)
 	}
-	if got := SyncConfig(Minor130, &cnpgv1.Cluster{Spec: cnpgv1.ClusterSpec{MinSyncReplicas: 1}}); got.Mode != SyncModeNone {
+	if got := SyncConfig(Minor130, &cnpgv1.Cluster{Spec: cnpgv1.ClusterSpec{MinSyncReplicas: 1}}); got.Mode != SyncModeNone { //nolint:staticcheck // SA1019: legacy min/maxSyncReplicas still configure clusters until CloudNativePG removes them in 1.33
 		t.Errorf("min without max is not synchronous: %+v", got)
 	}
 	explicit := &cnpgv1.Cluster{Spec: cnpgv1.ClusterSpec{
-		MaxSyncReplicas: 2, // ignored: synchronous wins
+		MaxSyncReplicas: 2, //nolint:staticcheck // SA1019: ignored, synchronous wins; legacy field until CloudNativePG 1.33
 		PostgresConfiguration: cnpgv1.PostgresConfiguration{Synchronous: &cnpgv1.SynchronousReplicaConfiguration{
 			Method: cnpgv1.SynchronousReplicaConfigurationMethodFirst, Number: 1,
 			MaxStandbyNamesFromCluster: new(2), StandbyNamesPre: []string{"ext-1"}, FailoverQuorum: true,
