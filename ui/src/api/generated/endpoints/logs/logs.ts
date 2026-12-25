@@ -511,9 +511,10 @@ export const getGetLogTailQueryKey = (namespace: string,
     name: string,
     pod: string,
     params?: GetLogTailParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/instances/${pod}/logs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLogTail>>, ErrorModel>;
     }
 
 
@@ -535,7 +536,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined && pod !== null && pod !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLogTail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined && pod !== null && pod !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLogTail>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> }
 }
 
 export type GetLogTailQueryResult = NonNullable<Awaited<ReturnType<typeof getLogTail>>>
@@ -558,7 +559,7 @@ export function useGetLogTail<TData = Awaited<ReturnType<typeof getLogTail>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> }
 /**
  * Read once from the API server with the console's ServiceAccount after asking whether you may get pods/log; bounded in lines and bytes. 501 when the console is configured without log access.
  * @summary The tail of an instance's log
@@ -575,7 +576,7 @@ export function useGetLogTail<TData = Awaited<ReturnType<typeof getLogTail>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> }
 /**
  * Read once from the API server with the console's ServiceAccount after asking whether you may get pods/log; bounded in lines and bytes. 501 when the console is configured without log access.
  * @summary The tail of an instance's log
@@ -586,7 +587,7 @@ export function useGetLogTail<TData = Awaited<ReturnType<typeof getLogTail>>, TE
     pod: string,
     params?: GetLogTailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLogTail>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> }
 /**
  * Read once from the API server with the console's ServiceAccount after asking whether you may get pods/log; bounded in lines and bytes. 501 when the console is configured without log access.
  * @summary The tail of an instance's log
@@ -597,11 +598,11 @@ export function useGetLogTail<TData = Awaited<ReturnType<typeof getLogTail>>, TE
     pod: string,
     params?: GetLogTailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLogTail>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> } {
 
   const queryOptions = getGetLogTailQueryOptions(namespace,name,pod,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLogTail>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

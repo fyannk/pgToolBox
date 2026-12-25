@@ -110,9 +110,10 @@ export const listAccessRequests = async (params?: ListAccessRequestsParams, opti
 
 
 export const getListAccessRequestsQueryKey = (params?: ListAccessRequestsParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/access-requests`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listAccessRequests>>, ErrorModel>;
     }
 
 
@@ -131,7 +132,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> }
 }
 
 export type ListAccessRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listAccessRequests>>>
@@ -151,7 +152,7 @@ export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAcce
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> }
 /**
  * Per watched namespace: every PgAccessRequest when the API server lets you list them, otherwise the ones naming you (your user, your ServiceAccount, a group you are in); with what you may do (request, approve or deny, revoke), each decided by a SelfSubjectAccessReview. An approval binds pgtoolbox-console-viewer or pgtoolbox-console-operator for every Cluster of the namespace. Refetch on the stream's clusters invalidation.
  * @summary Access requests you may see
@@ -165,7 +166,7 @@ export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAcce
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> }
 /**
  * Per watched namespace: every PgAccessRequest when the API server lets you list them, otherwise the ones naming you (your user, your ServiceAccount, a group you are in); with what you may do (request, approve or deny, revoke), each decided by a SelfSubjectAccessReview. An approval binds pgtoolbox-console-viewer or pgtoolbox-console-operator for every Cluster of the namespace. Refetch on the stream's clusters invalidation.
  * @summary Access requests you may see
@@ -173,7 +174,7 @@ export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAcce
 export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAccessRequests>>, TError = ErrorModel>(
  params?: ListAccessRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> }
 /**
  * Per watched namespace: every PgAccessRequest when the API server lets you list them, otherwise the ones naming you (your user, your ServiceAccount, a group you are in); with what you may do (request, approve or deny, revoke), each decided by a SelfSubjectAccessReview. An approval binds pgtoolbox-console-viewer or pgtoolbox-console-operator for every Cluster of the namespace. Refetch on the stream's clusters invalidation.
  * @summary Access requests you may see
@@ -181,11 +182,11 @@ export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAcce
 export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAccessRequests>>, TError = ErrorModel>(
  params?: ListAccessRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> } {
 
   const queryOptions = getListAccessRequestsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAccessRequests>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -302,9 +303,10 @@ export const getAccessRequest = async (namespace: string,
 
 export const getGetAccessRequestQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/access-requests/${name}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAccessRequest>>, ErrorModel>;
     }
 
 
@@ -324,7 +326,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccessRequest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccessRequest>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> }
 }
 
 export type GetAccessRequestQueryResult = NonNullable<Awaited<ReturnType<typeof getAccessRequest>>>
@@ -345,7 +347,7 @@ export function useGetAccessRequest<TData = Awaited<ReturnType<typeof getAccessR
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> }
 /**
  * Shown when the API server lets you get it or when it names you; 403 otherwise, whether it exists or not.
  * @summary One access request
@@ -360,7 +362,7 @@ export function useGetAccessRequest<TData = Awaited<ReturnType<typeof getAccessR
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> }
 /**
  * Shown when the API server lets you get it or when it names you; 403 otherwise, whether it exists or not.
  * @summary One access request
@@ -369,7 +371,7 @@ export function useGetAccessRequest<TData = Awaited<ReturnType<typeof getAccessR
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessRequest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> }
 /**
  * Shown when the API server lets you get it or when it names you; 403 otherwise, whether it exists or not.
  * @summary One access request
@@ -378,11 +380,11 @@ export function useGetAccessRequest<TData = Awaited<ReturnType<typeof getAccessR
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccessRequest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> } {
 
   const queryOptions = getGetAccessRequestQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccessRequest>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
