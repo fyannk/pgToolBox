@@ -340,9 +340,15 @@ func mdClean(s string) string {
 		out = string(runes[:maxSummaryText]) + "…"
 	}
 	out = strings.ReplaceAll(out, "@", "@"+wordJoiner)
-	return autolinkStart.ReplaceAllStringFunc(out, func(m string) string {
+	out = autolinkStart.ReplaceAllStringFunc(out, func(m string) string {
 		return m[:len(m)-1] + wordJoiner + m[len(m)-1:]
 	})
+	// A template may follow the value with its own period ("Source: x."):
+	// a value ending in "www" would become "www." there, so break it too.
+	if n := len(out); n >= 3 && strings.EqualFold(out[n-3:], "www") {
+		out = out[:n-1] + wordJoiner + out[n-1:]
+	}
+	return out
 }
 
 // mdText is an untrusted value as Markdown inline text: cleaned, then
