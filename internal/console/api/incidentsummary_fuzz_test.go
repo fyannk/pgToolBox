@@ -44,6 +44,11 @@ func FuzzIncidentSummary(f *testing.F) {
 	} {
 		f.Add(seed, seed)
 	}
+	// A value the template follows with its own period: "Source: 0www." once
+	// made the "www." that no value held (the identifier is empty, so no code
+	// span sits between them).
+	f.Add("0www", "")
+	f.Add("WwW", "")
 	f.Fuzz(func(t *testing.T, prose, ident string) {
 		run := fixtures.Now.Add(-10 * time.Second)
 		since := fixtures.Now.Add(-5 * time.Second)
