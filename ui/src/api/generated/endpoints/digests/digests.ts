@@ -76,9 +76,10 @@ export const listDigests = async ( options?: Parameters<typeof apiFetch>[1]): Pr
 
 
 export const getListDigestsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/digests`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listDigests>>, ErrorModel>;
     }
 
 
@@ -97,7 +98,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDigests>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDigests>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> }
 }
 
 export type ListDigestsQueryResult = NonNullable<Awaited<ReturnType<typeof listDigests>>>
@@ -117,7 +118,7 @@ export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> }
 /**
  * The console's daily summaries, newest first, each counted over the Clusters you may get.
  * @summary Daily digests
@@ -131,7 +132,7 @@ export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> }
 /**
  * The console's daily summaries, newest first, each counted over the Clusters you may get.
  * @summary Daily digests
@@ -139,7 +140,7 @@ export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, 
 export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDigests>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> }
 /**
  * The console's daily summaries, newest first, each counted over the Clusters you may get.
  * @summary Daily digests
@@ -147,11 +148,11 @@ export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, 
 export function useListDigests<TData = Awaited<ReturnType<typeof listDigests>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDigests>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> } {
 
   const queryOptions = getListDigestsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDigests>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -189,9 +190,10 @@ export const getDigest = async (id: string, options?: Parameters<typeof apiFetch
 
 
 export const getGetDigestQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/digests/${id}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDigest>>, ErrorModel>;
     }
 
 
@@ -210,7 +212,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDigest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDigest>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> }
 }
 
 export type GetDigestQueryResult = NonNullable<Awaited<ReturnType<typeof getDigest>>>
@@ -230,7 +232,7 @@ export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> }
 /**
  * One digest with, per Cluster you may get, what happened in its 24 hours. Its URL is the link the delivered message carries.
  * @summary One daily digest
@@ -244,7 +246,7 @@ export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> }
 /**
  * One digest with, per Cluster you may get, what happened in its 24 hours. Its URL is the link the delivered message carries.
  * @summary One daily digest
@@ -252,7 +254,7 @@ export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TErr
 export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TError = ErrorModel>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDigest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> }
 /**
  * One digest with, per Cluster you may get, what happened in its 24 hours. Its URL is the link the delivered message carries.
  * @summary One daily digest
@@ -260,11 +262,11 @@ export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TErr
 export function useGetDigest<TData = Awaited<ReturnType<typeof getDigest>>, TError = ErrorModel>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDigest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> } {
 
   const queryOptions = getGetDigestQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDigest>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

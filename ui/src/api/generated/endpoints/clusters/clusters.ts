@@ -99,9 +99,10 @@ export const listClusters = async ( options?: Parameters<typeof apiFetch>[1]): P
 
 
 export const getListClustersQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/clusters`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listClusters>>, ErrorModel>;
     }
 
 
@@ -120,7 +121,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listClusters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listClusters>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> }
 }
 
 export type ListClustersQueryResult = NonNullable<Awaited<ReturnType<typeof listClusters>>>
@@ -140,7 +141,7 @@ export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> }
 /**
  * Every Cluster of the watched namespaces that the API server lets you get (one SelfSubjectAccessReview per Cluster, cached 10 s).
  * @summary Clusters you may see
@@ -154,7 +155,7 @@ export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> }
 /**
  * Every Cluster of the watched namespaces that the API server lets you get (one SelfSubjectAccessReview per Cluster, cached 10 s).
  * @summary Clusters you may see
@@ -162,7 +163,7 @@ export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>
 export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClusters>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> }
 /**
  * Every Cluster of the watched namespaces that the API server lets you get (one SelfSubjectAccessReview per Cluster, cached 10 s).
  * @summary Clusters you may see
@@ -170,11 +171,11 @@ export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>
 export function useListClusters<TData = Awaited<ReturnType<typeof listClusters>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClusters>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> } {
 
   const queryOptions = getListClustersQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listClusters>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -219,9 +220,10 @@ export const compareClusters = async (params: CompareClustersParams, options?: P
 
 
 export const getCompareClustersQueryKey = (params?: CompareClustersParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/compare`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof compareClusters>>, ErrorModel>;
     }
 
 
@@ -240,7 +242,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof compareClusters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof compareClusters>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> }
 }
 
 export type CompareClustersQueryResult = NonNullable<Awaited<ReturnType<typeof compareClusters>>>
@@ -260,7 +262,7 @@ export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClus
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> }
 /**
  * Versions, instances, parameters, resources, storage, backup configuration and topology of two Clusters, with the rows that differ marked. You must be allowed to get both (one SelfSubjectAccessReview each); either refusal answers 403 whether the Cluster exists or not.
  * @summary Two Clusters side by side
@@ -274,7 +276,7 @@ export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClus
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> }
 /**
  * Versions, instances, parameters, resources, storage, backup configuration and topology of two Clusters, with the rows that differ marked. You must be allowed to get both (one SelfSubjectAccessReview each); either refusal answers 403 whether the Cluster exists or not.
  * @summary Two Clusters side by side
@@ -282,7 +284,7 @@ export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClus
 export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClusters>>, TError = ErrorModel>(
  params: CompareClustersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof compareClusters>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> }
 /**
  * Versions, instances, parameters, resources, storage, backup configuration and topology of two Clusters, with the rows that differ marked. You must be allowed to get both (one SelfSubjectAccessReview each); either refusal answers 403 whether the Cluster exists or not.
  * @summary Two Clusters side by side
@@ -290,11 +292,11 @@ export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClus
 export function useCompareClusters<TData = Awaited<ReturnType<typeof compareClusters>>, TError = ErrorModel>(
  params: CompareClustersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof compareClusters>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> } {
 
   const queryOptions = getCompareClustersQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof compareClusters>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -332,9 +334,10 @@ export const getFleetStatements = async ( options?: Parameters<typeof apiFetch>[
 
 
 export const getGetFleetStatementsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/insight/statements`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFleetStatements>>, ErrorModel>;
     }
 
 
@@ -353,7 +356,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFleetStatements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFleetStatements>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> }
 }
 
 export type GetFleetStatementsQueryResult = NonNullable<Awaited<ReturnType<typeof getFleetStatements>>>
@@ -373,7 +376,7 @@ export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleet
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> }
 /**
  * The costliest statements and the regressions of every Cluster you may get, with each Cluster's coverage: whether it runs the pack and whether a regression comparison can be made yet.
  * @summary Query insight across your Clusters
@@ -387,7 +390,7 @@ export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleet
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> }
 /**
  * The costliest statements and the regressions of every Cluster you may get, with each Cluster's coverage: whether it runs the pack and whether a regression comparison can be made yet.
  * @summary Query insight across your Clusters
@@ -395,7 +398,7 @@ export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleet
 export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleetStatements>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFleetStatements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> }
 /**
  * The costliest statements and the regressions of every Cluster you may get, with each Cluster's coverage: whether it runs the pack and whether a regression comparison can be made yet.
  * @summary Query insight across your Clusters
@@ -403,11 +406,11 @@ export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleet
 export function useGetFleetStatements<TData = Awaited<ReturnType<typeof getFleetStatements>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFleetStatements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> } {
 
   const queryOptions = getGetFleetStatementsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFleetStatements>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -448,9 +451,10 @@ export const getCluster = async (namespace: string,
 
 export const getGetClusterQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCluster>>, ErrorModel>;
     }
 
 
@@ -470,7 +474,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCluster>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCluster>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> }
 }
 
 export type GetClusterQueryResult = NonNullable<Awaited<ReturnType<typeof getCluster>>>
@@ -491,7 +495,7 @@ export function useGetCluster<TData = Awaited<ReturnType<typeof getCluster>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> }
 /**
  * The roll-up verdict with its contributors, the primary election, instance cards, conditions, recent warnings and the sources and blind spots the view rests on, with your capabilities.
  * @summary A Cluster's overview
@@ -506,7 +510,7 @@ export function useGetCluster<TData = Awaited<ReturnType<typeof getCluster>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> }
 /**
  * The roll-up verdict with its contributors, the primary election, instance cards, conditions, recent warnings and the sources and blind spots the view rests on, with your capabilities.
  * @summary A Cluster's overview
@@ -515,7 +519,7 @@ export function useGetCluster<TData = Awaited<ReturnType<typeof getCluster>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCluster>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> }
 /**
  * The roll-up verdict with its contributors, the primary election, instance cards, conditions, recent warnings and the sources and blind spots the view rests on, with your capabilities.
  * @summary A Cluster's overview
@@ -524,11 +528,11 @@ export function useGetCluster<TData = Awaited<ReturnType<typeof getCluster>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCluster>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> } {
 
   const queryOptions = getGetClusterQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCluster>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -569,9 +573,10 @@ export const getBackups = async (namespace: string,
 
 export const getGetBackupsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/backups`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBackups>>, ErrorModel>;
     }
 
 
@@ -591,7 +596,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBackups>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBackups>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> }
 }
 
 export type GetBackupsQueryResult = NonNullable<Awaited<ReturnType<typeof getBackups>>>
@@ -612,7 +617,7 @@ export function useGetBackups<TData = Awaited<ReturnType<typeof getBackups>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> }
 /**
  * Backup method, Backup objects, schedules, archiving, the recovery window and its timeline (gaps and failed backups marked), and the repository evidence cross-check.
  * @summary A Cluster's backups
@@ -627,7 +632,7 @@ export function useGetBackups<TData = Awaited<ReturnType<typeof getBackups>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> }
 /**
  * Backup method, Backup objects, schedules, archiving, the recovery window and its timeline (gaps and failed backups marked), and the repository evidence cross-check.
  * @summary A Cluster's backups
@@ -636,7 +641,7 @@ export function useGetBackups<TData = Awaited<ReturnType<typeof getBackups>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBackups>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> }
 /**
  * Backup method, Backup objects, schedules, archiving, the recovery window and its timeline (gaps and failed backups marked), and the repository evidence cross-check.
  * @summary A Cluster's backups
@@ -645,11 +650,11 @@ export function useGetBackups<TData = Awaited<ReturnType<typeof getBackups>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBackups>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> } {
 
   const queryOptions = getGetBackupsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBackups>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -700,9 +705,10 @@ export const getRestoreCheck = async (namespace: string,
 export const getGetRestoreCheckQueryKey = (namespace: string,
     name: string,
     params?: GetRestoreCheckParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/backups/restore-check`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRestoreCheck>>, ErrorModel>;
     }
 
 
@@ -723,7 +729,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRestoreCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRestoreCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> }
 }
 
 export type GetRestoreCheckQueryResult = NonNullable<Awaited<ReturnType<typeof getRestoreCheck>>>
@@ -745,7 +751,7 @@ export function useGetRestoreCheck<TData = Awaited<ReturnType<typeof getRestoreC
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> }
 /**
  * Reads the answer off the recovery timeline of the backups view: covered (structurally: a base backup and contiguous archived WAL span the time, judged from segment names), notCovered, gap, reported (only the operator's unverified window covers it) or unknown, with the caveats the answer does not prove. It never runs a restore.
  * @summary Can this Cluster be restored to a time?
@@ -761,7 +767,7 @@ export function useGetRestoreCheck<TData = Awaited<ReturnType<typeof getRestoreC
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> }
 /**
  * Reads the answer off the recovery timeline of the backups view: covered (structurally: a base backup and contiguous archived WAL span the time, judged from segment names), notCovered, gap, reported (only the operator's unverified window covers it) or unknown, with the caveats the answer does not prove. It never runs a restore.
  * @summary Can this Cluster be restored to a time?
@@ -771,7 +777,7 @@ export function useGetRestoreCheck<TData = Awaited<ReturnType<typeof getRestoreC
     name: string,
     params: GetRestoreCheckParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestoreCheck>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> }
 /**
  * Reads the answer off the recovery timeline of the backups view: covered (structurally: a base backup and contiguous archived WAL span the time, judged from segment names), notCovered, gap, reported (only the operator's unverified window covers it) or unknown, with the caveats the answer does not prove. It never runs a restore.
  * @summary Can this Cluster be restored to a time?
@@ -781,11 +787,11 @@ export function useGetRestoreCheck<TData = Awaited<ReturnType<typeof getRestoreC
     name: string,
     params: GetRestoreCheckParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestoreCheck>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> } {
 
   const queryOptions = getGetRestoreCheckQueryOptions(namespace,name,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRestoreCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -826,9 +832,10 @@ export const getDiagnostics = async (namespace: string,
 
 export const getGetDiagnosticsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/diagnostics`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDiagnostics>>, ErrorModel>;
     }
 
 
@@ -848,7 +855,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDiagnostics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDiagnostics>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> }
 }
 
 export type GetDiagnosticsQueryResult = NonNullable<Awaited<ReturnType<typeof getDiagnostics>>>
@@ -869,7 +876,7 @@ export function useGetDiagnostics<TData = Awaited<ReturnType<typeof getDiagnosti
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> }
 /**
  * The latest background diagnostics run: incidents, findings and the checks that could not run.
  * @summary A Cluster's diagnostics
@@ -884,7 +891,7 @@ export function useGetDiagnostics<TData = Awaited<ReturnType<typeof getDiagnosti
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> }
 /**
  * The latest background diagnostics run: incidents, findings and the checks that could not run.
  * @summary A Cluster's diagnostics
@@ -893,7 +900,7 @@ export function useGetDiagnostics<TData = Awaited<ReturnType<typeof getDiagnosti
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiagnostics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> }
 /**
  * The latest background diagnostics run: incidents, findings and the checks that could not run.
  * @summary A Cluster's diagnostics
@@ -902,11 +909,11 @@ export function useGetDiagnostics<TData = Awaited<ReturnType<typeof getDiagnosti
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiagnostics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> } {
 
   const queryOptions = getGetDiagnosticsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDiagnostics>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -947,9 +954,10 @@ export const listEvents = async (namespace: string,
 
 export const getListEventsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/events`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEvents>>, ErrorModel>;
     }
 
 
@@ -969,7 +977,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 }
 
 export type ListEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listEvents>>>
@@ -990,7 +998,7 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /**
  * Events about the Cluster and its child objects, newest first, bounded by age and count.
  * @summary A Cluster's events
@@ -1005,7 +1013,7 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /**
  * Events about the Cluster and its child objects, newest first, bounded by age and count.
  * @summary A Cluster's events
@@ -1014,7 +1022,7 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /**
  * Events about the Cluster and its child objects, newest first, bounded by age and count.
  * @summary A Cluster's events
@@ -1023,11 +1031,11 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> } {
 
   const queryOptions = getListEventsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1068,9 +1076,10 @@ export const listHistory = async (namespace: string,
 
 export const getListHistoryQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/history`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listHistory>>, ErrorModel>;
     }
 
 
@@ -1090,7 +1099,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> }
 }
 
 export type ListHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listHistory>>>
@@ -1111,7 +1120,7 @@ export function useListHistory<TData = Awaited<ReturnType<typeof listHistory>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> }
 /**
  * Revisions of the Cluster and its declarative children the console observed, newest first.
  * @summary A Cluster's history
@@ -1126,7 +1135,7 @@ export function useListHistory<TData = Awaited<ReturnType<typeof listHistory>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> }
 /**
  * Revisions of the Cluster and its declarative children the console observed, newest first.
  * @summary A Cluster's history
@@ -1135,7 +1144,7 @@ export function useListHistory<TData = Awaited<ReturnType<typeof listHistory>>, 
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHistory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> }
 /**
  * Revisions of the Cluster and its declarative children the console observed, newest first.
  * @summary A Cluster's history
@@ -1144,11 +1153,11 @@ export function useListHistory<TData = Awaited<ReturnType<typeof listHistory>>, 
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listHistory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> } {
 
   const queryOptions = getListHistoryQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1192,9 +1201,10 @@ export const getRevision = async (namespace: string,
 export const getGetRevisionQueryKey = (namespace: string,
     name: string,
     seq: number,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/history/${seq}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRevision>>, ErrorModel>;
     }
 
 
@@ -1215,7 +1225,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined && seq !== null && seq !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRevision>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined && seq !== null && seq !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRevision>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> }
 }
 
 export type GetRevisionQueryResult = NonNullable<Awaited<ReturnType<typeof getRevision>>>
@@ -1237,7 +1247,7 @@ export function useGetRevision<TData = Awaited<ReturnType<typeof getRevision>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> }
 /**
  * The definition at the revision, the base it is compared with and the structural diff.
  * @summary One revision with its diff
@@ -1253,7 +1263,7 @@ export function useGetRevision<TData = Awaited<ReturnType<typeof getRevision>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> }
 /**
  * The definition at the revision, the base it is compared with and the structural diff.
  * @summary One revision with its diff
@@ -1263,7 +1273,7 @@ export function useGetRevision<TData = Awaited<ReturnType<typeof getRevision>>, 
     name: string,
     seq: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevision>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> }
 /**
  * The definition at the revision, the base it is compared with and the structural diff.
  * @summary One revision with its diff
@@ -1273,11 +1283,11 @@ export function useGetRevision<TData = Awaited<ReturnType<typeof getRevision>>, 
     name: string,
     seq: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevision>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> } {
 
   const queryOptions = getGetRevisionQueryOptions(namespace,name,seq,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRevision>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1318,9 +1328,10 @@ export const getInsight = async (namespace: string,
 
 export const getGetInsightQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/insight`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getInsight>>, ErrorModel>;
     }
 
 
@@ -1340,7 +1351,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInsight>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInsight>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> }
 }
 
 export type GetInsightQueryResult = NonNullable<Awaited<ReturnType<typeof getInsight>>>
@@ -1361,7 +1372,7 @@ export function useGetInsight<TData = Awaited<ReturnType<typeof getInsight>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> }
 /**
  * Whether the Cluster runs the insight pack, and what it reports: wraparound and vacuum, query insight from pg_stat_statements (no statement text), index hygiene, connections and the lock graph, with the console's own derivations labelled as such.
  * @summary A Cluster's insight pack
@@ -1376,7 +1387,7 @@ export function useGetInsight<TData = Awaited<ReturnType<typeof getInsight>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> }
 /**
  * Whether the Cluster runs the insight pack, and what it reports: wraparound and vacuum, query insight from pg_stat_statements (no statement text), index hygiene, connections and the lock graph, with the console's own derivations labelled as such.
  * @summary A Cluster's insight pack
@@ -1385,7 +1396,7 @@ export function useGetInsight<TData = Awaited<ReturnType<typeof getInsight>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInsight>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> }
 /**
  * Whether the Cluster runs the insight pack, and what it reports: wraparound and vacuum, query insight from pg_stat_statements (no statement text), index hygiene, connections and the lock graph, with the console's own derivations labelled as such.
  * @summary A Cluster's insight pack
@@ -1394,11 +1405,11 @@ export function useGetInsight<TData = Awaited<ReturnType<typeof getInsight>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInsight>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> } {
 
   const queryOptions = getGetInsightQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsight>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1449,9 +1460,10 @@ export const getInsightBlocking = async (namespace: string,
 export const getGetInsightBlockingQueryKey = (namespace: string,
     name: string,
     params?: GetInsightBlockingParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/insight/blocking`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getInsightBlocking>>, ErrorModel>;
     }
 
 
@@ -1472,7 +1484,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInsightBlocking>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInsightBlocking>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> }
 }
 
 export type GetInsightBlockingQueryResult = NonNullable<Awaited<ReturnType<typeof getInsightBlocking>>>
@@ -1494,7 +1506,7 @@ export function useGetInsightBlocking<TData = Awaited<ReturnType<typeof getInsig
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> }
 /**
  * Backends waiting on a lock and the backends they wait for, per instance, root blockers first. With refresh, the primary's exporter is read again first. Nothing here ends a backend: the pgAdmin links do.
  * @summary A Cluster's lock graph
@@ -1510,7 +1522,7 @@ export function useGetInsightBlocking<TData = Awaited<ReturnType<typeof getInsig
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> }
 /**
  * Backends waiting on a lock and the backends they wait for, per instance, root blockers first. With refresh, the primary's exporter is read again first. Nothing here ends a backend: the pgAdmin links do.
  * @summary A Cluster's lock graph
@@ -1520,7 +1532,7 @@ export function useGetInsightBlocking<TData = Awaited<ReturnType<typeof getInsig
     name: string,
     params?: GetInsightBlockingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInsightBlocking>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> }
 /**
  * Backends waiting on a lock and the backends they wait for, per instance, root blockers first. With refresh, the primary's exporter is read again first. Nothing here ends a backend: the pgAdmin links do.
  * @summary A Cluster's lock graph
@@ -1530,11 +1542,11 @@ export function useGetInsightBlocking<TData = Awaited<ReturnType<typeof getInsig
     name: string,
     params?: GetInsightBlockingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInsightBlocking>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> } {
 
   const queryOptions = getGetInsightBlockingQueryOptions(namespace,name,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInsightBlocking>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1575,9 +1587,10 @@ export const listInstances = async (namespace: string,
 
 export const getListInstancesQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/instances`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listInstances>>, ErrorModel>;
     }
 
 
@@ -1597,7 +1610,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listInstances>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listInstances>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> }
 }
 
 export type ListInstancesQueryResult = NonNullable<Awaited<ReturnType<typeof listInstances>>>
@@ -1618,7 +1631,7 @@ export function useListInstances<TData = Awaited<ReturnType<typeof listInstances
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> }
 /**
  * One row per member pod and per instance the operator reports without one; an instance whose status could not be read is an error row.
  * @summary A Cluster's instances
@@ -1633,7 +1646,7 @@ export function useListInstances<TData = Awaited<ReturnType<typeof listInstances
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> }
 /**
  * One row per member pod and per instance the operator reports without one; an instance whose status could not be read is an error row.
  * @summary A Cluster's instances
@@ -1642,7 +1655,7 @@ export function useListInstances<TData = Awaited<ReturnType<typeof listInstances
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInstances>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> }
 /**
  * One row per member pod and per instance the operator reports without one; an instance whose status could not be read is an error row.
  * @summary A Cluster's instances
@@ -1651,11 +1664,11 @@ export function useListInstances<TData = Awaited<ReturnType<typeof listInstances
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInstances>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> } {
 
   const queryOptions = getListInstancesQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInstances>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1696,9 +1709,10 @@ export const getMetrics = async (namespace: string,
 
 export const getGetMetricsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/metrics`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMetrics>>, ErrorModel>;
     }
 
 
@@ -1718,7 +1732,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetrics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetrics>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> }
 }
 
 export type GetMetricsQueryResult = NonNullable<Awaited<ReturnType<typeof getMetrics>>>
@@ -1739,7 +1753,7 @@ export function useGetMetrics<TData = Awaited<ReturnType<typeof getMetrics>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> }
 /**
  * The latest exporter instants as tiles and the short retained series; the monitoring link-out when configured.
  * @summary A Cluster's metrics
@@ -1754,7 +1768,7 @@ export function useGetMetrics<TData = Awaited<ReturnType<typeof getMetrics>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> }
 /**
  * The latest exporter instants as tiles and the short retained series; the monitoring link-out when configured.
  * @summary A Cluster's metrics
@@ -1763,7 +1777,7 @@ export function useGetMetrics<TData = Awaited<ReturnType<typeof getMetrics>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> }
 /**
  * The latest exporter instants as tiles and the short retained series; the monitoring link-out when configured.
  * @summary A Cluster's metrics
@@ -1772,11 +1786,11 @@ export function useGetMetrics<TData = Awaited<ReturnType<typeof getMetrics>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetrics>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> } {
 
   const queryOptions = getGetMetricsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetrics>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1817,9 +1831,10 @@ export const getObjects = async (namespace: string,
 
 export const getGetObjectsQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/objects`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getObjects>>, ErrorModel>;
     }
 
 
@@ -1839,7 +1854,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObjects>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObjects>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> }
 }
 
 export type GetObjectsQueryResult = NonNullable<Awaited<ReturnType<typeof getObjects>>>
@@ -1860,7 +1875,7 @@ export function useGetObjects<TData = Awaited<ReturnType<typeof getObjects>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> }
 /**
  * Databases, DatabaseRoles, managed roles, tablespaces, publications, subscriptions, poolers and the image catalog.
  * @summary A Cluster's declarative objects
@@ -1875,7 +1890,7 @@ export function useGetObjects<TData = Awaited<ReturnType<typeof getObjects>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> }
 /**
  * Databases, DatabaseRoles, managed roles, tablespaces, publications, subscriptions, poolers and the image catalog.
  * @summary A Cluster's declarative objects
@@ -1884,7 +1899,7 @@ export function useGetObjects<TData = Awaited<ReturnType<typeof getObjects>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getObjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> }
 /**
  * Databases, DatabaseRoles, managed roles, tablespaces, publications, subscriptions, poolers and the image catalog.
  * @summary A Cluster's declarative objects
@@ -1893,11 +1908,11 @@ export function useGetObjects<TData = Awaited<ReturnType<typeof getObjects>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getObjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> } {
 
   const queryOptions = getGetObjectsQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getObjects>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1938,9 +1953,10 @@ export const getReplication = async (namespace: string,
 
 export const getGetReplicationQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/replication`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReplication>>, ErrorModel>;
     }
 
 
@@ -1960,7 +1976,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReplication>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReplication>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> }
 }
 
 export type GetReplicationQueryResult = NonNullable<Awaited<ReturnType<typeof getReplication>>>
@@ -1981,7 +1997,7 @@ export function useGetReplication<TData = Awaited<ReturnType<typeof getReplicati
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> }
 /**
  * Primary election, synchronous configuration and the set PostgreSQL applied (FailoverQuorum), the primary's walsenders, each replica's receiver and the replication slots, with the blind spots of /pg/status.
  * @summary A Cluster's replication
@@ -1996,7 +2012,7 @@ export function useGetReplication<TData = Awaited<ReturnType<typeof getReplicati
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> }
 /**
  * Primary election, synchronous configuration and the set PostgreSQL applied (FailoverQuorum), the primary's walsenders, each replica's receiver and the replication slots, with the blind spots of /pg/status.
  * @summary A Cluster's replication
@@ -2005,7 +2021,7 @@ export function useGetReplication<TData = Awaited<ReturnType<typeof getReplicati
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplication>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> }
 /**
  * Primary election, synchronous configuration and the set PostgreSQL applied (FailoverQuorum), the primary's walsenders, each replica's receiver and the replication slots, with the blind spots of /pg/status.
  * @summary A Cluster's replication
@@ -2014,11 +2030,11 @@ export function useGetReplication<TData = Awaited<ReturnType<typeof getReplicati
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReplication>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> } {
 
   const queryOptions = getGetReplicationQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReplication>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2059,9 +2075,10 @@ export const getStorage = async (namespace: string,
 
 export const getGetStorageQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/storage`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getStorage>>, ErrorModel>;
     }
 
 
@@ -2081,7 +2098,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStorage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStorage>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> }
 }
 
 export type GetStorageQueryResult = NonNullable<Awaited<ReturnType<typeof getStorage>>>
@@ -2102,7 +2119,7 @@ export function useGetStorage<TData = Awaited<ReturnType<typeof getStorage>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> }
 /**
  * Declared volumes, PVCs with the operator's PVC group, volume usage where an instance reports it, and the forecast of when each volume fills.
  * @summary A Cluster's storage
@@ -2117,7 +2134,7 @@ export function useGetStorage<TData = Awaited<ReturnType<typeof getStorage>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> }
 /**
  * Declared volumes, PVCs with the operator's PVC group, volume usage where an instance reports it, and the forecast of when each volume fills.
  * @summary A Cluster's storage
@@ -2126,7 +2143,7 @@ export function useGetStorage<TData = Awaited<ReturnType<typeof getStorage>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStorage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> }
 /**
  * Declared volumes, PVCs with the operator's PVC group, volume usage where an instance reports it, and the forecast of when each volume fills.
  * @summary A Cluster's storage
@@ -2135,11 +2152,11 @@ export function useGetStorage<TData = Awaited<ReturnType<typeof getStorage>>, TE
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStorage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> } {
 
   const queryOptions = getGetStorageQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getStorage>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2180,9 +2197,10 @@ export const getClusterSummary = async (namespace: string,
 
 export const getGetClusterSummaryQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getClusterSummary>>, ErrorModel>;
     }
 
 
@@ -2202,7 +2220,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getClusterSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getClusterSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> }
 }
 
 export type GetClusterSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getClusterSummary>>>
@@ -2223,7 +2241,7 @@ export function useGetClusterSummary<TData = Awaited<ReturnType<typeof getCluste
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> }
 /**
  * The verdict, each finding of the latest diagnostics run with its source and age, the sources that are not live, the console page of the Cluster and the time it was rendered, as Markdown for an incident channel, in the words of the overview. Every value from the cluster is redacted and escaped so it cannot open a link or a mention. Same authorization as the overview.
  * @summary A Cluster's incident summary
@@ -2238,7 +2256,7 @@ export function useGetClusterSummary<TData = Awaited<ReturnType<typeof getCluste
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> }
 /**
  * The verdict, each finding of the latest diagnostics run with its source and age, the sources that are not live, the console page of the Cluster and the time it was rendered, as Markdown for an incident channel, in the words of the overview. Every value from the cluster is redacted and escaped so it cannot open a link or a mention. Same authorization as the overview.
  * @summary A Cluster's incident summary
@@ -2247,7 +2265,7 @@ export function useGetClusterSummary<TData = Awaited<ReturnType<typeof getCluste
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClusterSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> }
 /**
  * The verdict, each finding of the latest diagnostics run with its source and age, the sources that are not live, the console page of the Cluster and the time it was rendered, as Markdown for an incident channel, in the words of the overview. Every value from the cluster is redacted and escaped so it cannot open a link or a mention. Same authorization as the overview.
  * @summary A Cluster's incident summary
@@ -2256,11 +2274,11 @@ export function useGetClusterSummary<TData = Awaited<ReturnType<typeof getCluste
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClusterSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> } {
 
   const queryOptions = getGetClusterSummaryQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getClusterSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2311,9 +2329,10 @@ export const getTimeline = async (namespace: string,
 export const getGetTimelineQueryKey = (namespace: string,
     name: string,
     params?: GetTimelineParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/timeline`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTimeline>>, ErrorModel>;
     }
 
 
@@ -2334,7 +2353,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> }
 }
 
 export type GetTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getTimeline>>>
@@ -2356,7 +2375,7 @@ export function useGetTimeline<TData = Awaited<ReturnType<typeof getTimeline>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> }
 /**
  * One time axis of what the console observed and what Kubernetes reported: phase and primary changes, restarts, backup results, findings appearing and clearing, spec revisions, Events, and the console's own gaps. Every entry says where it comes from and whether its time was observed or reported.
  * @summary A Cluster's incident timeline
@@ -2372,7 +2391,7 @@ export function useGetTimeline<TData = Awaited<ReturnType<typeof getTimeline>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> }
 /**
  * One time axis of what the console observed and what Kubernetes reported: phase and primary changes, restarts, backup results, findings appearing and clearing, spec revisions, Events, and the console's own gaps. Every entry says where it comes from and whether its time was observed or reported.
  * @summary A Cluster's incident timeline
@@ -2382,7 +2401,7 @@ export function useGetTimeline<TData = Awaited<ReturnType<typeof getTimeline>>, 
     name: string,
     params?: GetTimelineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimeline>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> }
 /**
  * One time axis of what the console observed and what Kubernetes reported: phase and primary changes, restarts, backup results, findings appearing and clearing, spec revisions, Events, and the console's own gaps. Every entry says where it comes from and whether its time was observed or reported.
  * @summary A Cluster's incident timeline
@@ -2392,11 +2411,11 @@ export function useGetTimeline<TData = Awaited<ReturnType<typeof getTimeline>>, 
     name: string,
     params?: GetTimelineParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimeline>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> } {
 
   const queryOptions = getGetTimelineQueryOptions(namespace,name,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimeline>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2447,9 +2466,10 @@ export const getTopology = async (namespace: string,
 export const getGetTopologyQueryKey = (namespace: string,
     name: string,
     params?: GetTopologyParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/topology`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTopology>>, ErrorModel>;
     }
 
 
@@ -2470,7 +2490,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTopology>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTopology>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> }
 }
 
 export type GetTopologyQueryResult = NonNullable<Awaited<ReturnType<typeof getTopology>>>
@@ -2492,7 +2512,7 @@ export function useGetTopology<TData = Awaited<ReturnType<typeof getTopology>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> }
 /**
  * The wiring diagram with its geometry computed by the console: draw it as given. The frames named in fold are drawn folded, each as one summary box, and the drawing is laid out again around them.
  * @summary A Cluster's wiring diagram
@@ -2508,7 +2528,7 @@ export function useGetTopology<TData = Awaited<ReturnType<typeof getTopology>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> }
 /**
  * The wiring diagram with its geometry computed by the console: draw it as given. The frames named in fold are drawn folded, each as one summary box, and the drawing is laid out again around them.
  * @summary A Cluster's wiring diagram
@@ -2518,7 +2538,7 @@ export function useGetTopology<TData = Awaited<ReturnType<typeof getTopology>>, 
     name: string,
     params?: GetTopologyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopology>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> }
 /**
  * The wiring diagram with its geometry computed by the console: draw it as given. The frames named in fold are drawn folded, each as one summary box, and the drawing is laid out again around them.
  * @summary A Cluster's wiring diagram
@@ -2528,11 +2548,11 @@ export function useGetTopology<TData = Awaited<ReturnType<typeof getTopology>>, 
     name: string,
     params?: GetTopologyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopology>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> } {
 
   const queryOptions = getGetTopologyQueryOptions(namespace,name,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTopology>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2573,9 +2593,10 @@ export const getTriage = async (namespace: string,
 
 export const getGetTriageQueryKey = (namespace: string,
     name: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/namespaces/${namespace}/clusters/${name}/triage`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTriage>>, ErrorModel>;
     }
 
 
@@ -2595,7 +2616,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTriage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: namespace !== null && namespace !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTriage>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> }
 }
 
 export type GetTriageQueryResult = NonNullable<Awaited<ReturnType<typeof getTriage>>>
@@ -2616,7 +2637,7 @@ export function useGetTriage<TData = Awaited<ReturnType<typeof getTriage>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> }
 /**
  * Playbooks walked against the latest diagnostics run.
  * @summary A Cluster's triage
@@ -2631,7 +2652,7 @@ export function useGetTriage<TData = Awaited<ReturnType<typeof getTriage>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> }
 /**
  * Playbooks walked against the latest diagnostics run.
  * @summary A Cluster's triage
@@ -2640,7 +2661,7 @@ export function useGetTriage<TData = Awaited<ReturnType<typeof getTriage>>, TErr
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTriage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> }
 /**
  * Playbooks walked against the latest diagnostics run.
  * @summary A Cluster's triage
@@ -2649,11 +2670,11 @@ export function useGetTriage<TData = Awaited<ReturnType<typeof getTriage>>, TErr
  namespace: string,
     name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTriage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> } {
 
   const queryOptions = getGetTriageQueryOptions(namespace,name,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTriage>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
