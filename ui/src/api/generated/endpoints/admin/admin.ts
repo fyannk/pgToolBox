@@ -75,9 +75,10 @@ export const getAdmin = async ( options?: Parameters<typeof apiFetch>[1]): Promi
 
 
 export const getGetAdminQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/admin`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAdmin>>, ErrorModel>;
     }
 
 
@@ -96,7 +97,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> }
 }
 
 export type GetAdminQueryResult = NonNullable<Awaited<ReturnType<typeof getAdmin>>>
@@ -116,7 +117,7 @@ export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> }
 /**
  * Per watched namespace, the PgAdmin and EvidenceAgent objects you may list there; the console's own health if you may list pods in its namespace.
  * @summary PgAdmins, EvidenceAgents and console health
@@ -130,7 +131,7 @@ export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> }
 /**
  * Per watched namespace, the PgAdmin and EvidenceAgent objects you may list there; the console's own health if you may list pods in its namespace.
  * @summary PgAdmins, EvidenceAgents and console health
@@ -138,7 +139,7 @@ export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError
 export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> }
 /**
  * Per watched namespace, the PgAdmin and EvidenceAgent objects you may list there; the console's own health if you may list pods in its namespace.
  * @summary PgAdmins, EvidenceAgents and console health
@@ -146,11 +147,11 @@ export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError
 export function useGetAdmin<TData = Awaited<ReturnType<typeof getAdmin>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> } {
 
   const queryOptions = getGetAdminQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdmin>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

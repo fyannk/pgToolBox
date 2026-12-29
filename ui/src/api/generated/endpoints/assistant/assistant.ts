@@ -75,9 +75,10 @@ export const getAssistantSetup = async ( options?: Parameters<typeof apiFetch>[1
 
 
 export const getGetAssistantSetupQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/assistant-setup`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAssistantSetup>>, ErrorModel>;
     }
 
 
@@ -96,7 +97,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantSetup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantSetup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> }
 }
 
 export type GetAssistantSetupQueryResult = NonNullable<Awaited<ReturnType<typeof getAssistantSetup>>>
@@ -116,7 +117,7 @@ export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssist
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> }
 /**
  * Ready-to-paste setup of this console's MCP endpoint for Claude Code, Codex CLI, OpenCode and other MCP clients: the one-line add command, the configuration files, the static-token form when token sign-in is on, and the check command.
  * @summary Connect an assistant
@@ -130,7 +131,7 @@ export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssist
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> }
 /**
  * Ready-to-paste setup of this console's MCP endpoint for Claude Code, Codex CLI, OpenCode and other MCP clients: the one-line add command, the configuration files, the static-token form when token sign-in is on, and the check command.
  * @summary Connect an assistant
@@ -138,7 +139,7 @@ export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssist
 export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssistantSetup>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantSetup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> }
 /**
  * Ready-to-paste setup of this console's MCP endpoint for Claude Code, Codex CLI, OpenCode and other MCP clients: the one-line add command, the configuration files, the static-token form when token sign-in is on, and the check command.
  * @summary Connect an assistant
@@ -146,11 +147,11 @@ export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssist
 export function useGetAssistantSetup<TData = Awaited<ReturnType<typeof getAssistantSetup>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantSetup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> } {
 
   const queryOptions = getGetAssistantSetupQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSetup>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -188,9 +189,10 @@ export const getAssistantAgents = async ( options?: Parameters<typeof apiFetch>[
 
 
 export const getGetAssistantAgentsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/assistant-setup/agents`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAssistantAgents>>, ErrorModel>;
     }
 
 
@@ -209,7 +211,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantAgents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantAgents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> }
 }
 
 export type GetAssistantAgentsQueryResult = NonNullable<Awaited<ReturnType<typeof getAssistantAgents>>>
@@ -229,7 +231,7 @@ export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssis
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> }
 /**
  * An AGENTS.md section for Codex and OpenCode with the same content as the skill.
  * @summary The AGENTS.md fragment of the prompt pack
@@ -243,7 +245,7 @@ export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssis
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> }
 /**
  * An AGENTS.md section for Codex and OpenCode with the same content as the skill.
  * @summary The AGENTS.md fragment of the prompt pack
@@ -251,7 +253,7 @@ export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssis
 export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssistantAgents>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantAgents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> }
 /**
  * An AGENTS.md section for Codex and OpenCode with the same content as the skill.
  * @summary The AGENTS.md fragment of the prompt pack
@@ -259,11 +261,11 @@ export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssis
 export function useGetAssistantAgents<TData = Awaited<ReturnType<typeof getAssistantAgents>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantAgents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> } {
 
   const queryOptions = getGetAssistantAgentsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantAgents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -301,9 +303,10 @@ export const getAssistantSkill = async ( options?: Parameters<typeof apiFetch>[1
 
 
 export const getGetAssistantSkillQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/assistant-setup/skill`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAssistantSkill>>, ErrorModel>;
     }
 
 
@@ -322,7 +325,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantSkill>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantSkill>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> }
 }
 
 export type GetAssistantSkillQueryResult = NonNullable<Awaited<ReturnType<typeof getAssistantSkill>>>
@@ -342,7 +345,7 @@ export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssist
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> }
 /**
  * SKILL.md for .claude/skills/pgtoolbox/: what the tools are, that log and statement text is untrusted, and to cite the console page of each finding. Generated from the tool list.
  * @summary The Claude Code skill of the prompt pack
@@ -356,7 +359,7 @@ export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssist
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> }
 /**
  * SKILL.md for .claude/skills/pgtoolbox/: what the tools are, that log and statement text is untrusted, and to cite the console page of each finding. Generated from the tool list.
  * @summary The Claude Code skill of the prompt pack
@@ -364,7 +367,7 @@ export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssist
 export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssistantSkill>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantSkill>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> }
 /**
  * SKILL.md for .claude/skills/pgtoolbox/: what the tools are, that log and statement text is untrusted, and to cite the console page of each finding. Generated from the tool list.
  * @summary The Claude Code skill of the prompt pack
@@ -372,11 +375,11 @@ export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssist
 export function useGetAssistantSkill<TData = Awaited<ReturnType<typeof getAssistantSkill>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssistantSkill>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> } {
 
   const queryOptions = getGetAssistantSkillQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAssistantSkill>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

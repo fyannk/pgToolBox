@@ -81,9 +81,10 @@ export const getSession = async ( options?: Parameters<typeof apiFetch>[1]): Pro
 
 
 export const getGetSessionQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/session`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSession>>, ErrorModel>;
     }
 
 
@@ -102,7 +103,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> }
 }
 
 export type GetSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSession>>>
@@ -122,7 +123,7 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> }
 /**
  * Who the API server says you are and when the session ends. On a reauth stream event, calling this renews a refreshable session.
  * @summary The signed-in session
@@ -136,7 +137,7 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> }
 /**
  * Who the API server says you are and when the session ends. On a reauth stream event, calling this renews a refreshable session.
  * @summary The signed-in session
@@ -144,7 +145,7 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> }
 /**
  * Who the API server says you are and when the session ends. On a reauth stream event, calling this renews a refreshable session.
  * @summary The signed-in session
@@ -152,11 +153,11 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
 export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> } {
 
   const queryOptions = getGetSessionQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -269,9 +270,10 @@ export const listGrants = async ( options?: Parameters<typeof apiFetch>[1]): Pro
 
 
 export const getListGrantsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/session/grants`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listGrants>>, ErrorModel>;
     }
 
 
@@ -290,7 +292,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGrants>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGrants>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> }
 }
 
 export type ListGrantsQueryResult = NonNullable<Awaited<ReturnType<typeof listGrants>>>
@@ -310,7 +312,7 @@ export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> }
 /**
  * The MCP clients you approved on this console (console grants), newest first. Each acts as you; revoke one to disconnect it.
  * @summary Your connected assistants
@@ -324,7 +326,7 @@ export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> }
 /**
  * The MCP clients you approved on this console (console grants), newest first. Each acts as you; revoke one to disconnect it.
  * @summary Your connected assistants
@@ -332,7 +334,7 @@ export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TE
 export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> }
 /**
  * The MCP clients you approved on this console (console grants), newest first. Each acts as you; revoke one to disconnect it.
  * @summary Your connected assistants
@@ -340,11 +342,11 @@ export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TE
 export function useListGrants<TData = Awaited<ReturnType<typeof listGrants>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrants>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> } {
 
   const queryOptions = getListGrantsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listGrants>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -457,9 +459,10 @@ export const getVocabulary = async ( options?: Parameters<typeof apiFetch>[1]): 
 
 
 export const getGetVocabularyQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/vocabulary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getVocabulary>>, ErrorModel>;
     }
 
 
@@ -478,7 +481,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVocabulary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVocabulary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> }
 }
 
 export type GetVocabularyQueryResult = NonNullable<Awaited<ReturnType<typeof getVocabulary>>>
@@ -498,7 +501,7 @@ export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> }
 /**
  * Static: the health roll-up order (sort by index), the health of each source state, the cluster-relative sections a link may name.
  * @summary The vocabulary the UI draws by
@@ -512,7 +515,7 @@ export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> }
 /**
  * Static: the health roll-up order (sort by index), the health of each source state, the cluster-relative sections a link may name.
  * @summary The vocabulary the UI draws by
@@ -520,7 +523,7 @@ export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary
 export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVocabulary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> }
 /**
  * Static: the health roll-up order (sort by index), the health of each source state, the cluster-relative sections a link may name.
  * @summary The vocabulary the UI draws by
@@ -528,11 +531,11 @@ export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary
 export function useGetVocabulary<TData = Awaited<ReturnType<typeof getVocabulary>>, TError = ErrorModel>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVocabulary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> } {
 
   const queryOptions = getGetVocabularyQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVocabulary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
