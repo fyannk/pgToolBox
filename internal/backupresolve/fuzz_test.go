@@ -121,6 +121,8 @@ func FuzzPgBackRestEndpoint(f *testing.F) {
 	f.Add("https://user:secret@minio")
 	f.Add("https://minio/path?x=1")
 	f.Add("[::1]:9000")
+	f.Add("%2500") // url.Parse decodes the host to "%00"
+	f.Add("[fe80::1%25eth0]:9000")
 	f.Fuzz(func(t *testing.T, raw string) {
 		origin, ok := pgBackRestEndpoint(raw)
 		if !ok || origin == "" {

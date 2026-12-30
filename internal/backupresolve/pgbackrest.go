@@ -592,6 +592,11 @@ func pgBackRestEndpoint(raw string) (string, bool) {
 		(parsed.Path != "" && parsed.Path != "/") || parsed.Hostname() == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") {
 		return "", false
 	}
+	// url.Parse decodes "%25" in a host to "%", which would be read as a new
+	// escape in the origin built below; no endpoint's host holds one.
+	if strings.Contains(parsed.Host, "%") {
+		return "", false
+	}
 	return parsed.Scheme + "://" + parsed.Host, true
 }
 
