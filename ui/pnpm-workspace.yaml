@@ -19,10 +19,13 @@ allowBuilds:
 overrides:
   "minimatch@>=7 <11.0.10": 11.0.10
   # GHSA-3g3m-2fjr-6pw4 (glob AbortSignal bypass) is fixed in 14.0.2, and
-  # GHSA-qxr8-q827-836c (ignore patterns without braceExpandMax) in 14.0.6.
-  "glob@>=9 <14.0.6": 14.0.6
+  # GHSA-qxr8-q827-836c (ignore patterns without braceExpandMax) in 14.0.6,
+  # GHSA-hp5p-9wvv-f553 in 14.0.8 and GHSA-c2rc-mfgr-7g6v in 14.0.9.
+  "glob@>=9 <14.0.9": 14.0.9
   # GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh (Windows-only) are fixed in 7.1.0.
   "cross-spawn@>=7 <7.1.2": 7.1.2
   # GHSA-rfgr-cjwv-66j6 (range parsing ReDoS) is fixed in 6.3.2 and 7.8.6.
   "semver@>=6 <6.3.2": 6.3.2
   "semver@>=7 <7.8.6": 7.8.6
+  # GHSA-2xrw-5p2q-h55j (js-yaml resource consumption) is fixed in 4.3.3; orval pins 4.3.2.
+  "js-yaml@>=4 <4.3.3": 4.3.3
