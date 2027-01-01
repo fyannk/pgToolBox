@@ -37,12 +37,13 @@ func phaseRules() []diagnose.Rule {
 			Summary:   "The operator has declared the cluster unrecoverable: it will not repair this on its own.",
 			Detail: "This phase has four distinct causes, and the quoted reason says which: " +
 				"every instance's PVCs are gone (the data is lost and only a restore from " +
-				"backup recreates the cluster); a bootstrap or replica-creation job " +
-				"exhausted its retries (the job's own logs carry the error); no pod is " +
+				"backup recreates the cluster); creating an instance failed (1.30 runs it " +
+				"in a job, 1.31 in the pod's bootstrap-instance init container, and " +
+				"that log carries the error); no pod is " +
 				"active at all; or a replica-promotion token does not match this cluster.",
 			When: diagnose.ClusterPhase{AnyOf: []string{"Cluster is unrecoverable and needs manual intervention"}},
-			NextSteps: "Match the quoted reason to its remedy: a failed job means reading " +
-				"that job's own logs, where the underlying error is; missing PVCs " +
+			NextSteps: "Match the quoted reason to its remedy: a failed job or bootstrap " +
+				"means reading the logs it names, where the underlying error is; missing PVCs " +
 				"mean restoring the cluster from a backup; a wrong promotion token " +
 				"means regenerating it from the source cluster's demotion token.",
 			Link:      "/cluster/overview",
@@ -246,17 +247,19 @@ func phaseRules() []diagnose.Rule {
 			Describes: "the operator creating the primary or a replica for half an hour",
 			Summary:   "The operator has been creating an instance for half an hour, and the instance has not come up.",
 			Detail: "Setting up the primary runs initdb or a restore; creating a replica " +
-				"clones the primary. Both run as a job whose log carries the reason " +
+				"clones the primary. Both run in a job on 1.30 and in the pod's " +
+				"bootstrap-instance init container on 1.31; that log carries the reason " +
 				"it has not finished, and the bootstrap log checks quote the common " +
 				"ones: a failing restore, an archive that was not empty, a clone the " +
-				"primary refused. A job that never started at all is usually a pod " +
+				"primary refused. One that never started at all is usually a pod " +
 				"that cannot be scheduled or an image that cannot be pulled.",
 			When: diagnose.ClusterPhaseHeld{
 				AnyOf:  []string{"Setting up primary", "Creating a new replica"},
 				MinAge: bootstrapHeld,
 			},
-			NextSteps: "Read the bootstrap job's log first: it names the step that failed. " +
-				"If the job exists but its pod does not, the pod-level checks say why.",
+			NextSteps: "Read the log of the bootstrap job (1.30) or of the bootstrap-instance " +
+				"init container (1.31) first: it names the step that failed. " +
+				"If nothing has started, the pod-level checks say why.",
 			ConsequenceOf: []diagnose.Relation{
 				{Cause: "cnpg-initdb-failed"},
 				{Cause: "cnpg-restore-failed"},

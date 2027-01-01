@@ -39,8 +39,8 @@ const (
 
 // Init container names (pkg/specs/pods.go). bootstrap-controller copies
 // the instance manager from the OPERATOR image into every instance Pod
-// (v1.30.0:82, main:82). bootstrap-instance is PLANNED 1.31
-// (main:86, 8179beb05 "use an init container instead of a separate Job
+// (v1.30.0:82, main:82). bootstrap-instance is new in 1.31
+// (8179beb05 "use an init container instead of a separate Job
 // for new instances") and runs the PostgreSQL image: its presence is a
 // 1.31 marker, its tag is not an operator version.
 const (
@@ -55,7 +55,7 @@ const (
 // (.github/workflows/release-publish.yml v1.30.0:158-165). Full hashes
 // from `git rev-parse <tag>^{commit}` in the upstream checkout
 // (2026-11-06; 1.30.2's from the tag and the module proxy's origin on
-// 2026-12-01). The 1.29 hashes stay although 1.29 is below the support
+// 2026-12-01, 1.30.3's and 1.31.0's from the tags on 2027-01-01). The 1.29 hashes stay although 1.29 is below the support
 // floor: an operator that old is then named as such (its minor has no
 // table, every per-minor answer is "not known") rather than guessed.
 var releaseCommits = []struct{ commit, version string }{
@@ -66,6 +66,8 @@ var releaseCommits = []struct{ commit, version string }{
 	{"4b5e244a7d031f67e025c83c1555e7726ecbbfa1", "1.30.0"},
 	{"2a35abb4628f209d149825ef3c38011e0701ff2f", "1.30.1"},
 	{"30cca36d32328a78dc96c51db966ce629d5b72db", "1.30.2"},
+	{"791a94109131d2ee44a13fb25a23a2ad9707545c", "1.30.3"},
+	{"54fbfc4b2140883a972342df6242966cdf62049e", "1.31.0"},
 }
 
 // operatorVersionAnnotation is utils.OperatorVersionAnnotationName
@@ -143,7 +145,7 @@ type featureFloor struct {
 //  5. feature floors: operatorCertificateFingerprint, condition
 //     Initialized, the primary Lease, the databaseroles CRD (>=1.30,
 //     cluster_types.go v1.30.0:1086/1185);
-//     ConsistentSystemID and failoverquorums (>=1.27); PLANNED 1.31:
+//     ConsistentSystemID and failoverquorums (>=1.27); 1.31:
 //     a bootstrap-instance init container or the
 //     SyncReplicationTopologySatisfied condition.
 //
@@ -302,13 +304,13 @@ func highestFloor(e VersionEvidence) featureFloor {
 		}
 		for _, container := range pod.Spec.InitContainers {
 			if container.Name == bootstrapInstanceContainer {
-				add(Minor131, "bootstrap-instance init container (planned 1.31)")
+				add(Minor131, "bootstrap-instance init container (1.31)")
 			}
 		}
 	}
 	if c := e.Cluster; c != nil {
 		if meta.FindStatusCondition(c.Status.Conditions, ConditionSyncReplicationTopologySatisfied) != nil {
-			add(Minor131, "condition SyncReplicationTopologySatisfied (planned 1.31)")
+			add(Minor131, "condition SyncReplicationTopologySatisfied (1.31)")
 		}
 		if c.Status.OperatorCertificateFingerprint != "" {
 			add(Minor130, "status.operatorCertificateFingerprint")

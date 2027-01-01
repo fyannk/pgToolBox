@@ -83,7 +83,7 @@
           "outcome": "unknown",
           "explain": "A policy that drops traffic produces no event and no condition. The console sees only its consequences: the operator unable to read instance status, or an instance unable to reach its peers.",
           "yourself": "kubectl -n \u003cnamespace\u003e get networkpolicies",
-          "because": "clear: cnpg-status-unreachable. could not be judged in full — switched off: cnpg-liveness-isolation"
+          "because": "clear: cnpg-status-unreachable. could not be judged in full — switched off: cnpg-liveness-isolation. do not apply to the observed versions: cnpg-primary-step-down"
         }
       ]
     },
@@ -217,7 +217,7 @@
           "outcome": "unknown",
           "explain": "A cluster stuck creating a replica with an instance status extraction error is networking: the operator cannot reach port 8000 on the pod.",
           "yourself": "kubectl -n cnpg-system logs deployment/cnpg-controller-manager | grep 'Cannot extract Pod status'",
-          "because": "clear: cnpg-status-unreachable, cnpg-no-system-id, cnpg-not-ready. could not be judged in full — switched off: cnpg-liveness-isolation"
+          "because": "clear: cnpg-status-unreachable, cnpg-no-system-id, cnpg-not-ready. could not be judged in full — switched off: cnpg-liveness-isolation. do not apply to the observed versions: cnpg-primary-step-down"
         },
         {
           "question": "Is the data directory itself usable?",
@@ -251,7 +251,7 @@
           "question": "Did the replica fail to rejoin after a promotion?",
           "outcome": "unknown",
           "explain": "A former primary that cannot rewind, or an instance still on the old timeline, is serving reads from before the promotion.",
-          "because": "could not run — cnpg-timeline-divergence: the operator reports no cluster timeline to compare instances against. could not be judged in full — switched off: cnpg-pg-rewind-failed, cnpg-pg-control-lost, cnpg-wal-restore-failed"
+          "because": "could not run — cnpg-timeline-divergence: the operator reports no cluster timeline to compare instances against. could not be judged in full — switched off: cnpg-pg-rewind-failed, cnpg-pg-control-lost, cnpg-wal-restore-failed. do not apply to the observed versions: cnpg-replica-diverged"
         },
         {
           "question": "Is the instance deliberately stopped, or crashing?",
@@ -333,7 +333,7 @@
           "outcome": "unknown",
           "explain": "An operator that cannot read instance status makes no decision at all.",
           "yourself": "kubectl -n cnpg-system logs deployment/cnpg-controller-manager --all-containers=true",
-          "because": "clear: cnpg-status-unreachable, cnpg-no-system-id. could not be judged in full — switched off: cnpg-liveness-isolation"
+          "because": "clear: cnpg-status-unreachable, cnpg-no-system-id. could not be judged in full — switched off: cnpg-liveness-isolation. do not apply to the observed versions: cnpg-primary-step-down"
         },
         {
           "question": "Is something rewriting the definition under the operator?",

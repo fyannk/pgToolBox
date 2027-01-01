@@ -31,12 +31,14 @@ func Undiagnosed() map[string]string {
 		// Condition reasons that mean success or progress. The rules
 		// read the condition's status; the failing reasons are listed
 		// where a status carries two meanings.
+		"AllReplicasHealthy":         "success; cnpg-replica-diverged reads the condition's False status",
 		"BackupStarted":              "a backup in progress is not a finding; cnpg-backup-stuck-pending reads the Backup's own phase and age",
 		"BootstrapCompleted":         "success",
 		"BootstrapPending":           "cnpg-bootstrap-stuck reads the phase and how long it has held, which the condition does not carry",
 		"ClusterIsReady":             "success; cnpg-not-ready reads the condition's False status",
 		"ContinuousArchivingFailing": "cnpg-wal-archiving-failing reads the condition's False status, whose only reason this is",
 		"ContinuousArchivingSuccess": "success",
+		"Satisfied":                  "success; cnpg-sync-topology-unsatisfied reads the condition's False status",
 		// Pooler phases.
 		"active": "success",
 		// Events on objects outside this console's authority. The plugin
@@ -51,7 +53,11 @@ func Undiagnosed() map[string]string {
 		"PluginRegistrationFailed": "recorded on the plugin's Service in the operator's namespace",
 		"ServerSecretNotFound":     "recorded on the plugin's Service in the operator's namespace",
 		// Events the catalog reads another way.
-		"DiscoverImage":  "the same failure sets the image-catalog phase, which cnpg-image-catalog-unusable reads with the catalog checks beneath it",
-		"FindingCluster": "a Backup naming a Cluster the operator cannot find is not a member of this cluster's catalog, so its events are never attributed here",
+		"DiscoverImage":                    "the same failure sets the image-catalog phase, which cnpg-image-catalog-unusable reads with the catalog checks beneath it",
+		"InPlaceResizeFailed":              "the operator falls back to a rolling update, whose phase cnpg-rollout-stuck reads",
+		"ClientCertificateIssuanceSkipped": "recorded on a DatabaseRole, whose events no rule reads; the same message is in that object's status",
+		"PasswordGenerationSkipped":        "recorded on a DatabaseRole, whose events no rule reads; the same message is in that object's status",
+		"PasswordRotationIgnored":          "a rotation asked of a role that generates no password: the request is dropped and nothing is broken",
+		"FindingCluster":                   "a Backup naming a Cluster the operator cannot find is not a member of this cluster's catalog, so its events are never attributed here",
 	}
 }

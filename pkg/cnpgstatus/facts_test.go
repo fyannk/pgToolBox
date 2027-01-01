@@ -541,7 +541,7 @@ func TestDetectVersion(t *testing.T) {
 		{"main reports 1.30.1 but has bootstrap-instance", VersionEvidence{
 			InstanceManagerVersions: []string{"1.30.1"},
 			InstancePods:            []*corev1.Pod{podWithInit("bootstrap-instance", "ghcr.io/cloudnative-pg/postgresql:18")},
-		}, Version{">=1.31", Minor131, ConfidenceInferred, "feature:bootstrap-instance init container (planned 1.31) overrides instanceManagerVersion 1.30.1"}},
+		}, Version{">=1.31", Minor131, ConfidenceInferred, "feature:bootstrap-instance init container (1.31) overrides instanceManagerVersion 1.30.1"}},
 		{
 			"floor not above reported keeps reported",
 			VersionEvidence{InstanceManagerVersions: []string{"1.30.0"}, Cluster: fingerprint},

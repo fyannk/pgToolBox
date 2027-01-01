@@ -27,12 +27,13 @@ type verifiedRelease struct {
 
 // verifiedReleases are every supported release the tables are checked
 // at (pkg/diagnose/catalog/cnpg VerifiedReleases is the same list): a
-// literal that 1.30.0 lacks fails here as it does at 1.30.1. 1.31 is
-// planned (upstream main) and has no release to fetch.
+// literal that 1.30.0 lacks fails here as it does at 1.30.1.
 var verifiedReleases = []verifiedRelease{
 	{minor: Minor130, tag: "1.30.0"},
 	{minor: Minor130, tag: "1.30.1", election: true},
 	{minor: Minor130, tag: "1.30.2", election: true},
+	{minor: Minor130, tag: "1.30.3", election: true},
+	{minor: Minor131, tag: "1.31.0", election: true},
 }
 
 // VerifiedReleaseTags are verifiedReleases' tags, oldest first, for the

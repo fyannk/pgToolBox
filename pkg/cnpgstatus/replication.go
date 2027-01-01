@@ -174,10 +174,10 @@ type SyncReading struct {
 	// api/v1/cluster_defaults.go v1.30.0:337-356): a FailoverQuorum
 	// object named after the Cluster then exists.
 	FailoverQuorum bool `json:"failoverQuorum"`
-	// FailureDomainKeysUnreadable is set on 1.31 (main): synchronous
+	// FailureDomainKeysUnreadable is set on 1.31: synchronous
 	// podFailureDomainKeys / nodeFailureDomainKeys exist
-	// (cluster_types.go main:1610, :1627) but the v1.30.0 API types do
-	// not carry them; read the unstructured object.
+	// (cluster_types.go main:1610, :1627) and this reading does not
+	// carry them yet.
 	FailureDomainKeysUnreadable bool `json:"failureDomainKeysUnreadable,omitempty"`
 }
 

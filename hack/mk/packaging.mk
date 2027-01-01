@@ -28,7 +28,7 @@ kustomize-validate: ## Render config/default and config/console and validate the
 	done
 
 .PHONY: matrix-plan
-matrix-plan: ## Print the kind x CNPG matrix as JSON (KUBERNETES=1.34|1.36|all CNPG=1.30.1|main|all NIGHTLY=true).
+matrix-plan: ## Print the kind x CNPG matrix as JSON (KUBERNETES=1.34|1.36|all CNPG=1.30.1|1.31.0|main|all NIGHTLY=true).
 	@./hack/matrix.sh plan
 
 .PHONY: test-e2e-matrix

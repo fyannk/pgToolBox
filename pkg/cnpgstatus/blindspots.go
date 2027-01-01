@@ -122,14 +122,14 @@ func BlindSpotsFor(minor Minor, c *cnpgv1.Cluster, backups BackupConfig) []Blind
 	switch minor {
 	case Minor130:
 		spots = append(spots, BlindSpot{
-			// SyncReplicationTopologySatisfied is main-only (planned 1.31).
+			// SyncReplicationTopologySatisfied is new in 1.31.
 			ID:    BlindSpotNoSyncTopologyCondition,
 			Panel: "topology",
 			Text:  "CloudNativePG 1.30 does not report whether synchronous standbys sit in another failure domain.",
 		})
 	case Minor131:
 		spots = append(spots, BlindSpot{
-			// PLANNED: main 8179beb05 replaces the bootstrap Job by the
+			// 8179beb05 replaces the bootstrap Job by the
 			// bootstrap-instance init container (pkg/specs/pods.go main:86, :620-627).
 			ID:    BlindSpotBootstrapJobsGone,
 			Panel: "instances",

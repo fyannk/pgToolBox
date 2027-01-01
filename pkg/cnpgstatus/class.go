@@ -20,9 +20,8 @@
 // spots).
 //
 // Every table entry names the operator source file and the tag it was
-// read at. Facts about 1.31 describe upstream main on 2026-10-23
-// (commit 21e24f6) and are planned, not released: re-check them when
-// 1.31.0 is tagged. Nothing here talks to a cluster; the functions are
+// read at; "main" is upstream main on 2026-10-23 (commit 21e24f6), from
+// which 1.31 was released. Nothing here talks to a cluster; the functions are
 // pure over the typed objects the console already holds.
 package cnpgstatus
 

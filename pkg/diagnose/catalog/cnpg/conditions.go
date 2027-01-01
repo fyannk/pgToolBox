@@ -95,6 +95,69 @@ func conditionRules() []diagnose.Rule {
 			LinkLabel: "Pods",
 		},
 		{
+			ID:        "cnpg-replica-diverged",
+			Component: diagnose.ComponentCNPG,
+			Layer:     diagnose.LayerReplication,
+			Requires:  pin(only131),
+			Severity:  diagnose.SeverityHigh,
+			Describes: "a replica that diverged from the primary's timeline",
+			Summary:   "A replica has diverged from the primary's timeline and can never follow it again.",
+			Detail: "It replayed WAL past the point where the current primary was " +
+				"promoted, so it holds writes the cluster discarded. The operator " +
+				"fences it and keeps it out of reads and elections; the cluster runs " +
+				"with one standby fewer until it is rebuilt.",
+			When: diagnose.ClusterCondition{
+				Type: "ReplicasHealthy", Status: "False", Reason: "ReplicasDiverged",
+			},
+			// The ReplicaDiverged events say the same, per instance.
+			Pinned: []string{"ReplicasHealthy", "ReplicasDiverged", "ReplicaDiverged"},
+			NextSteps: "If the discarded writes matter, copy them out of the instance's " +
+				"volume first. Then rebuild it with kubectl cnpg destroy CLUSTER " +
+				"INSTANCE, which deletes its volume and clones the primary again. " +
+				"Lifting the fence does not help: the operator sets it back.",
+			Link:      "/cluster/pods",
+			LinkLabel: "Pods",
+		},
+		{
+			ID:        "cnpg-no-promotable-instance",
+			Component: diagnose.ComponentCNPG,
+			Layer:     diagnose.LayerReplication,
+			Requires:  pin(only131),
+			Severity:  diagnose.SeverityCritical,
+			Describes: "a lost primary with only diverged instances left",
+			Summary:   "The primary is gone and no instance can replace it: every active one has diverged.",
+			Detail: "A diverged instance is never promoted, because it lacks writes the " +
+				"lost primary had accepted. The quoted message names the primary and " +
+				"the diverged instances.",
+			When: diagnose.ClusterCondition{
+				Type: "NoPromotableInstance", Status: "True", Reason: "OnlyDivergedInstances",
+			},
+			NextSteps: "Bring the named primary back: its pod, node and volume are what " +
+				"hold the data. If its volume is lost, restore the cluster from a " +
+				"backup.",
+			ConsequenceOf: []diagnose.Relation{{Cause: "cnpg-replica-diverged"}},
+			Link:          "/cluster/pods",
+			LinkLabel:     "Pods",
+		},
+		{
+			ID:        "cnpg-sync-topology-unsatisfied",
+			Component: diagnose.ComponentCNPG,
+			Layer:     diagnose.LayerReplication,
+			Requires:  pin(only131),
+			Severity:  diagnose.SeverityWarning,
+			Describes: "synchronous standbys not kept in another failure domain as configured",
+			Summary:   "The failure-domain rule for synchronous standbys is not applied.",
+			Detail: "The cluster asks for synchronous standbys outside the primary's " +
+				"failure domain, and the operator cannot honour it: too few standbys " +
+				"are elsewhere, or the topology labels are missing. It picks standbys " +
+				"the regular way meanwhile, so losing one zone can take the primary " +
+				"and its synchronous standbys together.",
+			When:      diagnose.ClusterCondition{Type: "SyncReplicationTopologySatisfied", Status: "False"},
+			Pinned:    []string{"SyncReplicationTopologySatisfied", "InsufficientCrossDomainReplicas", "TopologyNotExtracted"},
+			Link:      "/cluster/pods",
+			LinkLabel: "Pods",
+		},
+		{
 			ID:        "cnpg-hibernation-blocked",
 			Component: diagnose.ComponentCNPG,
 			Layer:     diagnose.LayerOperator,

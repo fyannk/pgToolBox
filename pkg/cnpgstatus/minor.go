@@ -27,19 +27,17 @@ type Minor string
 // 2026-09-29) has no table since 2026-11-06, so a 1.29 operator is an
 // unsupported minor and every per-minor answer for it is "not known".
 const (
-	// Minor130 was verified at tag v1.30.0, the version of
-	// github.com/cloudnative-pg/api in go.mod.
+	// Minor130 was verified at tag v1.30.0.
 	Minor130 Minor = "1.30"
-	// Minor131 is PLANNED: upstream main on 2026-10-23 (21e24f6), which
-	// still reports itself as 1.30.1 (pkg/versions/versions.go). Re-check
-	// every 1.31 fact at the 1.31.0 tag.
+	// Minor131 was read at upstream main (21e24f6) before its release and
+	// verified at tag v1.31.0 on 2027-01-01.
 	Minor131 Minor = "1.31"
 )
 
 // newestReleased is the newest minor whose tables were read at a
 // released tag. An unknown or unsupported minor is evaluated against
 // it, with every answer outside it reported as not known.
-const newestReleased = Minor130
+const newestReleased = Minor131
 
 // SupportedMinors returns the minors that have tables, oldest first.
 // 1.31 is planned (upstream main), not released.

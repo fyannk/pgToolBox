@@ -70,7 +70,7 @@ type PhaseEntry struct {
 
 // phaseRows is the union of the per-minor tables; Since selects the
 // minors. Line numbers are api/v1/cluster_types.go at v1.30.0
-// and main (21e24f6, planned 1.31).
+// and main (21e24f6); v1.31.0 has the same constants.
 var phaseRows = []PhaseEntry{
 	// PhaseSwitchover: cluster_types.go v1.30.0:699, main:710.
 	{
@@ -211,10 +211,8 @@ type PhaseReading struct {
 
 // verifiedMinors are the minors whose phase and condition tables were
 // read at a released tag and are checked there by make
-// verify-pins-cnpgstatus (pins_test.go verifiedReleases: 1.30 at
-// v1.30.0 and v1.30.1). 1.31 is planned: its rows were read at upstream main
-// (21e24f6), not at a 1.31 tag.
-var verifiedMinors = []Minor{Minor130}
+// verify-pins-cnpgstatus (pins_test.go verifiedReleases).
+var verifiedMinors = []Minor{Minor130, Minor131}
 
 // tableVerified reports whether minor's tables were verified at a
 // released tag.
@@ -228,7 +226,7 @@ func tableVerified(minor Minor) bool {
 }
 
 // TableMinor is the minor whose tables answer for minor: minor itself
-// when it has tables, else the newest released one (1.30) — what a label
+// when it has tables, else the newest released one (1.31) — what a label
 // naming "the table" must name.
 func TableMinor(minor Minor) Minor {
 	if minor.supported() {
@@ -277,8 +275,8 @@ func PhaseTable(minor Minor) []PhaseEntry {
 // The phase is a free sentence: a later minor can keep a string and
 // change what it means. So a row the table reads as ok is capped at
 // warning, with Reason saying why (capReason), whenever minor is not a
-// minor whose table was verified at a released tag: the planned 1.31, a
-// newer 1.32, the unsupported 1.29, and an empty or unparseable minor
+// minor whose table was verified at a released tag: a newer
+// 1.32, the unsupported 1.29, and an empty or unparseable minor
 // (the version was not detected). Rows that are not ok keep their
 // class: a warning or a critical is never made to look better.
 func ClassifyPhase(minor Minor, phase string) PhaseReading {

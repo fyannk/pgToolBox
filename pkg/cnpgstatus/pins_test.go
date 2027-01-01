@@ -77,7 +77,7 @@ func TestTablePinsExistInVerifiedReleases(t *testing.T) {
 			`HibernationAnnotationValueOff HibernationAnnotationValue = "off"`,
 			"WrongAnnotationValue", "WaitingForHealthy", "DeletingPods", "WaitingPodsDeletion", "Hibernated",
 			// statusport.go
-			`PostgresContainerName = "postgres"`, `"--status-port-tls"`, `func GetStatusSchemeFromPod`,
+			`PostgresContainerName = "postgres"`, `"--status-port-tls"`,
 			`ServiceReadWriteSuffix = "-rw"`, `ServiceReadSuffix = "-r"`, `ServiceReadOnlySuffix = "-ro"`,
 			// primary.go
 			`PendingFailoverMarker = "pending"`, `json:"currentPrimaryFailingSinceTimestamp,omitempty"`,
@@ -96,6 +96,9 @@ func TestTablePinsExistInVerifiedReleases(t *testing.T) {
 			`json:"isArchivingWAL,omitempty"`, `json:"lastFailedWAL,omitempty"`, `json:"readyWalFiles,omitempty"`,
 			"AS is_archiving", "WHERE application_name ~ $1 AND usename = $2",
 		)
+		if minor == Minor130 {
+			literals = append(literals, `func GetStatusSchemeFromPod`)
+		}
 		if v.election {
 			literals = append(literals, electionPins...)
 		}

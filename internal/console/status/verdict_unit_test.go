@@ -115,8 +115,8 @@ func TestPrimaryArchiverFollowsCurrentPrimary(t *testing.T) {
 }
 
 // TestPhaseDetailNamesTheTableUsed: an unknown phase names the table it
-// was classified against (1.30 for an undetected or unsupported minor,
-// never the planned 1.31 it was not read with); a capped one says why,
+// was classified against (1.31, the newest
+// verified one, for an undetected or unsupported minor); a capped one says why,
 // and the cap reaches the view as a translatable phrase.
 func TestPhaseDetailNamesTheTableUsed(t *testing.T) {
 	for _, tc := range []struct {
@@ -124,12 +124,13 @@ func TestPhaseDetailNamesTheTableUsed(t *testing.T) {
 		phase, want    string
 		capCode, param string
 	}{
-		{"", "Cluster is dancing", "Cluster is dancing (not in the CNPG 1.30 table)", "", ""},
-		{"1.32", "Cluster is dancing", "Cluster is dancing (not in the CNPG 1.30 table)", "", ""},
+		{"", "Cluster is dancing", "Cluster is dancing (not in the CNPG 1.31 table)", "", ""},
+		{"1.32", "Cluster is dancing", "Cluster is dancing (not in the CNPG 1.31 table)", "", ""},
 		{"1.31", "Cluster is dancing", "Cluster is dancing (not in the CNPG 1.31 table)", "", ""},
 		{"1.30", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy, "", ""},
-		{"1.31", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy + " (phase table not verified for CNPG 1.31)", "phase.cap.unverifiedMinor", "1.31"},
-		{"", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy + " (CNPG version not detected: phase read against the CNPG 1.30 table, not verified for this operator)", "phase.cap.undetectedMinor", "1.30"},
+		{"1.31", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy, "", ""},
+		{"1.32", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy + " (phase table not verified for CNPG 1.32)", "phase.cap.unverifiedMinor", "1.32"},
+		{"", cnpgv1.PhaseHealthy, cnpgv1.PhaseHealthy + " (CNPG version not detected: phase read against the CNPG 1.31 table, not verified for this operator)", "phase.cap.undetectedMinor", "1.31"},
 	} {
 		reading, got := phaseDetail(tc.minor, tc.phase)
 		if got != tc.want {

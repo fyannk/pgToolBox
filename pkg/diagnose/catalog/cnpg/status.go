@@ -56,8 +56,8 @@ const (
 	// Online expansion completes in minutes; a resize the storage class
 	// cannot do online waits for the pod to be deleted, indefinitely.
 	resizingHeld = 30 * time.Minute
-	// initializingHeld is how long a claim may exist with its creating
-	// job and no pod.
+	// initializingHeld is how long a claim may exist while its instance
+	// is bootstrapped.
 	initializingHeld = 30 * time.Minute
 	// primaryFailingHeld is how long the operator may report the
 	// primary as failing. Its own failover delay defaults to zero, so a
@@ -177,11 +177,11 @@ func statusRules() []diagnose.Rule {
 			Layer:     diagnose.LayerKubernetes,
 			Requires:  pinSupported(),
 			Severity:  diagnose.SeverityWarning,
-			Describes: "a volume claim whose creating job has produced no pod in half an hour",
-			Summary:   "A volume claim has been initializing for half an hour: the job creating its instance has not finished.",
-			Detail: "The operator lists a claim as initializing while the job that " +
-				"bootstraps or clones the instance is still running. The job's own " +
-				"logs carry the reason it has not finished; the bootstrap log checks " +
+			Describes: "a volume claim whose instance has not finished bootstrapping in half an hour",
+			Summary:   "A volume claim has been initializing for half an hour: the bootstrap of its instance has not finished.",
+			Detail: "The operator lists a claim as initializing while the job (1.30) or " +
+				"init container (1.31) that bootstraps or clones the instance is still " +
+				"running. Its logs carry the reason it has not finished; the bootstrap log checks " +
 				"quote the common ones.",
 			When:      diagnose.StatusListed{List: diagnose.ListInitializingPVC, MinAge: initializingHeld},
 			Pinned:    []string{`json:"initializingPVC,omitempty"`},

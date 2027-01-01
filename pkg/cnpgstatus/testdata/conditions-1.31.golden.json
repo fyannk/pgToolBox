@@ -103,7 +103,7 @@
       "reason": "*",
       "class": "ok",
       "since": "1.31",
-      "source": "PLANNED 1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons Satisfied/TopologyNotExtracted/InsufficientCrossDomainReplicas (main:1203/1263/1267/1272; absent at v1.30.0); set only when failure-domain keys are configured (internal/controller/cluster_status.go main:925-983)"
+      "source": "1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons Satisfied/TopologyNotExtracted/InsufficientCrossDomainReplicas (main:1203/1263/1267/1272; absent at v1.30.0); set only when failure-domain keys are configured (internal/controller/cluster_status.go main:925-983)"
     },
     {
       "type": "SyncReplicationTopologySatisfied",
@@ -111,7 +111,39 @@
       "reason": "*",
       "class": "warning",
       "since": "1.31",
-      "source": "PLANNED 1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons Satisfied/TopologyNotExtracted/InsufficientCrossDomainReplicas (main:1203/1263/1267/1272; absent at v1.30.0); set only when failure-domain keys are configured (internal/controller/cluster_status.go main:925-983)"
+      "source": "1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons Satisfied/TopologyNotExtracted/InsufficientCrossDomainReplicas (main:1203/1263/1267/1272; absent at v1.30.0); set only when failure-domain keys are configured (internal/controller/cluster_status.go main:925-983)"
+    },
+    {
+      "type": "ReplicasHealthy",
+      "status": "True",
+      "reason": "*",
+      "class": "ok",
+      "since": "1.31",
+      "source": "1.31: api/v1/cluster_types.go ConditionReplicasHealthy (v1.31.0:1289); False/ReplicasDiverged while status.divergedInstances is not empty (internal/controller/diverged_replicas.go updateReplicasHealthyCondition v1.31.0:127; not written for replica clusters)"
+    },
+    {
+      "type": "ReplicasHealthy",
+      "status": "False",
+      "reason": "*",
+      "class": "warning",
+      "since": "1.31",
+      "source": "1.31: api/v1/cluster_types.go ConditionReplicasHealthy (v1.31.0:1289); False/ReplicasDiverged while status.divergedInstances is not empty (internal/controller/diverged_replicas.go updateReplicasHealthyCondition v1.31.0:127; not written for replica clusters)"
+    },
+    {
+      "type": "NoPromotableInstance",
+      "status": "True",
+      "reason": "*",
+      "class": "critical",
+      "since": "1.31",
+      "source": "1.31: api/v1/cluster_types.go ConditionNoPromotableInstance (v1.31.0:1294); True/OnlyDivergedInstances, removed otherwise (internal/controller/diverged_replicas.go updateNoPromotableInstanceCondition v1.31.0:161)"
+    },
+    {
+      "type": "NoPromotableInstance",
+      "status": "False",
+      "reason": "*",
+      "class": "ok",
+      "since": "1.31",
+      "source": "1.31: api/v1/cluster_types.go ConditionNoPromotableInstance (v1.31.0:1294); True/OnlyDivergedInstances, removed otherwise (internal/controller/diverged_replicas.go updateNoPromotableInstanceCondition v1.31.0:161)"
     },
     {
       "type": "cnpg.io/hibernation",
@@ -208,14 +240,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {
@@ -262,14 +292,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {
@@ -316,14 +344,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {
@@ -370,14 +396,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {
@@ -424,14 +448,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {
@@ -478,14 +500,12 @@
       "status": "True",
       "reason": "",
       "upstream": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       },
       "forkPinned": {
-        "class": "warning",
-        "known": true,
-        "reason": "condition table not verified for CNPG 1.31"
+        "class": "ok",
+        "known": true
       }
     },
     {

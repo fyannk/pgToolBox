@@ -168,7 +168,7 @@ func TestPinContinuousArchivingSince(t *testing.T) {
 			t.Fatal(err)
 		}
 		patch := functionBody(t, conditions, "func PatchConditionsWithOptimisticLock(")
-		if !bytes.Contains(patch, []byte("meta.SetStatusCondition(&cluster.Status.Conditions, c)")) {
+		if !bytes.Contains(patch, []byte("meta.SetStatusCondition(&cluster.Status.Conditions, c")) {
 			t.Errorf("v%s: PatchConditionsWithOptimisticLock no longer merges with meta.SetStatusCondition", release)
 		}
 	}
