@@ -106,7 +106,7 @@ func Playbooks() []Playbook {
 				},
 				{
 					Question: "Is a NetworkPolicy dropping the traffic?",
-					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation"},
+					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation", "cnpg-primary-step-down"},
 					Explain: "A policy that drops traffic produces no event and no condition. " +
 						"The console sees only its consequences: the operator unable to read " +
 						"instance status, or an instance unable to reach its peers.",
@@ -253,7 +253,7 @@ func Playbooks() []Playbook {
 				},
 				{
 					Question: "Can the operator reach the instances it created?",
-					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation", "cnpg-no-system-id", "cnpg-not-ready"},
+					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation", "cnpg-primary-step-down", "cnpg-no-system-id", "cnpg-not-ready"},
 					Explain: "A cluster stuck creating a replica with an instance status " +
 						"extraction error is networking: the operator cannot reach port " +
 						"8000 on the pod.",
@@ -288,7 +288,7 @@ func Playbooks() []Playbook {
 				},
 				{
 					Question: "Did the replica fail to rejoin after a promotion?",
-					Checks:   []string{"cnpg-pg-rewind-failed", "cnpg-timeline-divergence", "cnpg-pg-control-lost", "cnpg-wal-restore-failed"},
+					Checks:   []string{"cnpg-pg-rewind-failed", "cnpg-replica-diverged", "cnpg-timeline-divergence", "cnpg-pg-control-lost", "cnpg-wal-restore-failed"},
 					Explain: "A former primary that cannot rewind, or an instance still on the " +
 						"old timeline, is serving reads from before the promotion.",
 				},
@@ -366,7 +366,7 @@ func Playbooks() []Playbook {
 				},
 				{
 					Question: "Can the operator reach the instances?",
-					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation", "cnpg-no-system-id"},
+					Checks:   []string{"cnpg-status-unreachable", "cnpg-liveness-isolation", "cnpg-primary-step-down", "cnpg-no-system-id"},
 					Explain:  "An operator that cannot read instance status makes no decision at all.",
 					Yourself: "kubectl -n cnpg-system logs deployment/cnpg-controller-manager --all-containers=true",
 				},

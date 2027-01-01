@@ -12,7 +12,7 @@
 #
 # Environment for `plan` (strings, never interpolated by the workflow):
 #   KUBERNETES   all (default) | 1.34 | 1.36
-#   CNPG         all (default) | 1.30.1 | main
+#   CNPG         all (default) | 1.30.1 | 1.31.0 | main
 #   SCENARIO     all (default) | console | evidenceagent | pgadmin
 #   NIGHTLY      true adds the `main` CNPG cell to `all` (non-blocking)
 # Environment for `run`: NODE_IMAGE and CNPG_MANIFEST (printed by `plan`, or give
@@ -23,11 +23,10 @@
 #               supported_releases.md of cloudnative-pg, 2026-11-06) and the OLM
 #               bundle's tests start at; 1.36 is the current minor kind 0.33.0
 #               ships an image for that CNPG 1.30 supports.
-#   CNPG        N = 1.30.1, the only supported minor: pgToolBox supports
+#   CNPG        one release per supported minor: pgToolBox supports
 #               CloudNativePG 1.30 and later (1.29 reached end of life upstream
-#               on 2026-09-29 and was dropped on 2026-11-06). A second blocking
-#               minor comes back with 1.31.0 (planned upstream for December
-#               2026, not released). `main` runs nightly, non-blocking.
+#               on 2026-09-29 and was dropped on 2026-11-06). `main` runs
+#               nightly, non-blocking.
 # The node images are the kind 0.33.0 release's, by digest.
 set -euo pipefail
 
@@ -39,7 +38,7 @@ declare -A node_image=(
   [1.36]="kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed"
 )
 k8s_versions=(1.34 1.36)
-cnpg_versions=(1.30.1)
+cnpg_versions=(1.30.1 1.31.0)
 # The scenarios a cell runs, in order; each is a Makefile target that provisions
 # its own kind cluster and honours KIND_NODE_IMAGE and CNPG_MANIFEST.
 scenarios=(console evidenceagent pgadmin)

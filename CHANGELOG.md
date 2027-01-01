@@ -9,6 +9,15 @@ the notes before upgrading.
 
 ## [Unreleased]
 
+### Added
+
+- **CloudNativePG 1.31**: the diagnostics catalog and the status tables are verified
+  against 1.31.0 (and 1.30.3), so their checks apply to it and a healthy 1.31
+  Cluster is no longer shown as a warning. New checks for what 1.31 reports: a
+  replica that diverged from the primary's timeline, a lost primary with only
+  diverged instances left, synchronous standbys not kept in another failure domain,
+  and an isolated primary shutting itself down.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added

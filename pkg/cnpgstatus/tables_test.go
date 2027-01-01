@@ -114,21 +114,21 @@ func TestClassifyPhase(t *testing.T) {
 		{"unknown phase stays warning", Minor130, "Cluster is dancing", PhaseReading{Class: ClassWarning, Known: false}},
 		{"case matters", Minor130, "cluster in healthy state", PhaseReading{Class: ClassWarning, Known: false}},
 		{"trailing space is foreign", Minor130, "Cluster in healthy state ", PhaseReading{Class: ClassWarning, Known: false}},
-		{"1.29 has no table and reads 1.30", "1.29", cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
+		{"1.29 has no table and reads 1.31", "1.29", cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
 		{"1.30 phase under 1.30", Minor130, cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
 		{"1.30 phase under 1.31", Minor131, cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
 		{"failover critical", Minor130, cnpgv1.PhaseFailOver, PhaseReading{Class: ClassCritical, Known: true}},
 		{"switchover progressing", Minor130, cnpgv1.PhaseSwitchover, PhaseReading{Class: ClassProgressing, Known: true}},
 		{"waiting for user warning", Minor130, cnpgv1.PhaseWaitingForUser, PhaseReading{Class: ClassWarning, Known: true}},
 		{"setting up primary progressing", Minor130, cnpgv1.PhaseFirstPrimary, PhaseReading{Class: ClassProgressing, Known: true}},
-		{"unknown minor uses 1.30", "1.28", cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
+		{"unknown minor uses 1.31", "1.28", cnpgv1.PhaseDefinitionInvalid, PhaseReading{Class: ClassCritical, Known: true}},
 		{"unknown minor, unknown phase", "", "Something else", PhaseReading{Class: ClassWarning, Known: false}},
-		{"garbage minor, healthy is capped", "garbage", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.30 table, not verified for this operator"}},
-		{"undetected minor, healthy is capped", "", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.30 table, not verified for this operator"}},
+		{"garbage minor, healthy is capped", "garbage", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.31 table, not verified for this operator"}},
+		{"undetected minor, healthy is capped", "", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.31 table, not verified for this operator"}},
 		// A kept string can change its meaning in a minor the table was
 		// not verified at: healthy is capped at warning there, with the
 		// reason; non-ok rows keep their class.
-		{"planned 1.31 healthy is capped", Minor131, cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "phase table not verified for CNPG 1.31"}},
+		{"verified 1.31 healthy is ok", Minor131, cnpgv1.PhaseHealthy, PhaseReading{Class: ClassOK, Known: true}},
 		{"newer 1.32 healthy is capped", "1.32", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "phase table not verified for CNPG 1.32"}},
 		{"2.0 healthy is capped", "2.0", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "phase table not verified for CNPG 2.0"}},
 		{"1.29 healthy is capped", "1.29", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "phase table not verified for CNPG 1.29"}},
@@ -136,7 +136,7 @@ func TestClassifyPhase(t *testing.T) {
 		{"newer 1.32 switchover stays progressing", "1.32", cnpgv1.PhaseSwitchover, PhaseReading{Class: ClassProgressing, Known: true}},
 		{"newer 1.32 unknown phase stays warning", "1.32", "Cluster is dancing", PhaseReading{Class: ClassWarning, Known: false}},
 		{"verified 1.30 healthy is ok", Minor130, cnpgv1.PhaseHealthy, PhaseReading{Class: ClassOK, Known: true}},
-		{"patch-level string is not a minor: capped as undetected", "1.32.0", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.30 table, not verified for this operator"}},
+		{"patch-level string is not a minor: capped as undetected", "1.32.0", cnpgv1.PhaseHealthy, PhaseReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: phase read against the CNPG 1.31 table, not verified for this operator"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -179,7 +179,7 @@ func TestPhaseTableMatchesAPIModule(t *testing.T) {
 		t.Error("1.29 is below the support floor but has a phase table")
 	}
 	if !slices.Equal(PhaseTable(Minor131), PhaseTable(Minor130)) {
-		t.Error("planned 1.31 phase table differs from 1.30, but main (21e24f6) has the same constants")
+		t.Error("the 1.31 phase table differs from 1.30, but v1.31.0 has the same constants")
 	}
 	if PhaseTable("1.28") != nil {
 		t.Error("an unsupported minor has a phase table")
@@ -229,7 +229,7 @@ func TestClassifyCondition(t *testing.T) {
 		{"system id mismatch", Minor130, false, "ConsistentSystemID", "False", "Mismatch", ConditionReading{Class: ClassCritical, Known: true}},
 		{"system id not found", Minor130, false, "ConsistentSystemID", "False", "NotFound", ConditionReading{Class: ClassWarning, Known: true}},
 		{"initialized pending", Minor130, false, "Initialized", "False", "BootstrapPending", ConditionReading{Class: ClassProgressing, Known: true}},
-		{"1.29 has no table and reads 1.30, capped", "1.29", false, "Initialized", "True", "BootstrapCompleted", ConditionReading{Class: ClassWarning, Known: true, Reason: "condition table not verified for CNPG 1.29"}},
+		{"1.29 has no table and reads 1.31, capped", "1.29", false, "Initialized", "True", "BootstrapCompleted", ConditionReading{Class: ClassWarning, Known: true, Reason: "condition table not verified for CNPG 1.29"}},
 		{"topology under 1.30 is foreign", Minor130, false, "SyncReplicationTopologySatisfied", "False", "InsufficientCrossDomainReplicas", ConditionReading{Class: ClassInfo, Known: false}},
 		{"topology under 1.31", Minor131, false, "SyncReplicationTopologySatisfied", "False", "InsufficientCrossDomainReplicas", ConditionReading{Class: ClassWarning, Known: true}},
 		{"hibernated", Minor130, false, "cnpg.io/hibernation", "True", "Hibernated", ConditionReading{Class: ClassInactive, Known: true}},
@@ -242,11 +242,14 @@ func TestClassifyCondition(t *testing.T) {
 		{"fork type pinned", Minor130, true, "VolumeExpansionRefused", "True", "", ConditionReading{Class: ClassWarning, Known: true}},
 		{"fork type cleared, pinned", Minor131, true, "TopologyUnavailable", "False", "", ConditionReading{Class: ClassOK, Known: true}},
 		{"fork type unknown status", Minor130, false, "VolumeAutoGrowStopped", "Unknown", "", ConditionReading{Class: ClassUnknown, Known: false}},
-		{"unknown minor uses 1.30, capped", "1.32", false, "Initialized", "True", "", ConditionReading{Class: ClassWarning, Known: true, Reason: "condition table not verified for CNPG 1.32"}},
-		{"planned 1.31: ok capped", Minor131, false, "Ready", "True", "ClusterIsReady", ConditionReading{Class: ClassWarning, Known: true, Reason: "condition table not verified for CNPG 1.31"}},
-		{"undetected minor: ok capped", "", false, "Ready", "True", "ClusterIsReady", ConditionReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: condition read against the CNPG 1.30 table, not verified for this operator"}},
+		{"unknown minor uses 1.31, capped", "1.32", false, "Initialized", "True", "", ConditionReading{Class: ClassWarning, Known: true, Reason: "condition table not verified for CNPG 1.32"}},
+		{"verified 1.31: ok", Minor131, false, "Ready", "True", "ClusterIsReady", ConditionReading{Class: ClassOK, Known: true}},
+		{"replicas diverged under 1.31", Minor131, false, "ReplicasHealthy", "False", "ReplicasDiverged", ConditionReading{Class: ClassWarning, Known: true}},
+		{"replicas healthy under 1.30 is foreign", Minor130, false, "ReplicasHealthy", "True", "AllReplicasHealthy", ConditionReading{Class: ClassInfo, Known: false}},
+		{"no promotable instance under 1.31", Minor131, false, "NoPromotableInstance", "True", "OnlyDivergedInstances", ConditionReading{Class: ClassCritical, Known: true}},
+		{"undetected minor: ok capped", "", false, "Ready", "True", "ClusterIsReady", ConditionReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: condition read against the CNPG 1.31 table, not verified for this operator"}},
 		{"undetected minor: critical kept", "", false, "ContinuousArchiving", "False", "ContinuousArchivingFailing", ConditionReading{Class: ClassCritical, Known: true}},
-		{"unknown minor, 1.31 type", "", false, "SyncReplicationTopologySatisfied", "True", "", ConditionReading{Class: ClassInfo, Known: false}},
+		{"undetected minor, 1.31 type: ok capped", "", false, "SyncReplicationTopologySatisfied", "True", "", ConditionReading{Class: ClassWarning, Known: true, Reason: "CNPG version not detected: condition read against the CNPG 1.31 table, not verified for this operator"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

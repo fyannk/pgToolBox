@@ -158,7 +158,7 @@ func logRules() []diagnose.Rule {
 			Severity:  diagnose.SeverityCritical,
 			Describes: "a recovery target matching no backup in the catalog",
 			Summary:   "No backup in the catalog matches the requested recovery target.",
-			Detail: "The recovery job dies immediately and will keep dying: the target " +
+			Detail: "The recovery dies immediately and will keep dying: the target " +
 				"time, label, or backup ID has to change, or the right object store " +
 				"has to be pointed at. " + streamCaveat,
 			When: diagnose.LogContains{Substrings: []string{"no target backup found"}},
@@ -290,7 +290,7 @@ func logRules() []diagnose.Rule {
 			ID:        "cnpg-liveness-isolation",
 			Component: diagnose.ComponentCNPG,
 			Layer:     diagnose.LayerOperator,
-			Requires:  pinSupported(),
+			Requires:  pin(only130),
 			Severity:  diagnose.SeverityCritical,
 			Describes: "an instance concluding it is network-isolated",
 			Summary:   "An instance cannot reach the API server or its peers and is letting the liveness probe kill it.",
@@ -298,6 +298,25 @@ func logRules() []diagnose.Rule {
 				"fails its own liveness probe on purpose: better a restart than a " +
 				"split brain. " + streamCaveat,
 			When: diagnose.LogContains{Substrings: []string{"liveness probe failing"}},
+		},
+		{
+			// 1.31 moved the isolation check from the liveness probe to
+			// the primary lease, and its "liveness probe failing" lines
+			// say something else (a stuck lease loop, an immediate
+			// shutdown that did not finish): hence two rules, one per
+			// minor.
+			ID:        "cnpg-primary-step-down",
+			Component: diagnose.ComponentCNPG,
+			Layer:     diagnose.LayerOperator,
+			Requires:  pin(only131),
+			Severity:  diagnose.SeverityCritical,
+			Describes: "a primary shutting itself down because it is isolated or was replaced",
+			Summary:   "A primary could not renew its lease and is shutting PostgreSQL down.",
+			Detail: "The primary stopped renewing its lease, and then either could not " +
+				"reach another instance or was told by one that another primary had " +
+				"been chosen; the line's reason says which. It stops PostgreSQL on " +
+				"purpose: better an outage than a split brain. " + streamCaveat,
+			When: diagnose.LogContains{Substrings: []string{"Primary should step down, requesting a fast step-down shutdown"}},
 		},
 		// ------------------------------------------------------ backup
 		{

@@ -104,7 +104,7 @@ const (
 const (
 	// cluster_controller.go v1.30.0:860; main:854.
 	reasonInstanceJobsFailed = "Instance creation failed for the following jobs:"
-	// main:882 (PLANNED 1.31: bootstrap runs in an init container).
+	// main:882 (1.31: bootstrap runs in an init container).
 	reasonInstanceBootstrapFailed = "Instance bootstrap failed for the following Pods:"
 	// cluster_create.go v1.30.0:1158 (main:1162).
 	reasonPVCsLost = "One or more instances were previously created, but no PersistentVolumeClaims"

@@ -22,6 +22,8 @@ const (
 	ConditionConsistentSystemID               = "ConsistentSystemID"
 	ConditionInitialized                      = "Initialized"
 	ConditionSyncReplicationTopologySatisfied = "SyncReplicationTopologySatisfied"
+	ConditionReplicasHealthy                  = "ReplicasHealthy"
+	ConditionNoPromotableInstance             = "NoPromotableInstance"
 	ConditionHibernation                      = "cnpg.io/hibernation"
 
 	// Fork condition types (fyannk/cloudnative-pg dev branches, upstream
@@ -70,9 +72,13 @@ const (
 		"reasons NotFound/Unique/Mismatch (internal/controller/cluster_status.go v1.30.0:791-810, main:55-61)"
 	srcInitialized = "api/v1/cluster_types.go ConditionInitialized, BootstrapCompleted, BootstrapPending " +
 		"(v1.30.0:1185/1237/1241, main:1196/1255/1259)"
-	srcSyncTopology = "PLANNED 1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons " +
+	srcSyncTopology = "1.31: api/v1/cluster_types.go ConditionSyncReplicationTopologySatisfied and reasons " +
 		"Satisfied/TopologyNotExtracted/InsufficientCrossDomainReplicas (main:1203/1263/1267/1272; absent at v1.30.0); " +
 		"set only when failure-domain keys are configured (internal/controller/cluster_status.go main:925-983)"
+	srcReplicasHealthy = "1.31: api/v1/cluster_types.go ConditionReplicasHealthy (v1.31.0:1289); False/ReplicasDiverged while status.divergedInstances is not empty " +
+		"(internal/controller/diverged_replicas.go updateReplicasHealthyCondition v1.31.0:127; not written for replica clusters)"
+	srcNoPromotable = "1.31: api/v1/cluster_types.go ConditionNoPromotableInstance (v1.31.0:1294); True/OnlyDivergedInstances, removed otherwise " +
+		"(internal/controller/diverged_replicas.go updateNoPromotableInstanceCondition v1.31.0:161)"
 	srcHibernation = "pkg/reconciler/hibernation/status.go HibernationConditionType and reasons (v1.30.0:45-68, main:45-68); " +
 		"EnrichStatus v1.30.0:83-134, isHibernationEnabled v1.30.0:136 (WrongAnnotationValue is declared but never set at v1.30.0)"
 	srcTopologyUnavailable = "FORK origin/dev/46 (bc754ecfb) api/v1/cluster_types.go:1201 ConditionTopologyUnavailable; True = topology needs Node labels the operator does not read"
@@ -116,10 +122,20 @@ var conditionRules = []ConditionRule{
 	{Type: ConditionInitialized, Status: statusTrue, Reason: anyReason, Class: ClassOK, Since: Minor130, Source: srcInitialized},
 	{Type: ConditionInitialized, Status: statusFalse, Reason: anyReason, Class: ClassProgressing, Since: Minor130, Source: srcInitialized},
 
-	// SyncReplicationTopologySatisfied (planned 1.31): False means the
+	// SyncReplicationTopologySatisfied (1.31): False means the
 	// failure-domain constraint is not applied.
 	{Type: ConditionSyncReplicationTopologySatisfied, Status: statusTrue, Reason: anyReason, Class: ClassOK, Since: Minor131, Source: srcSyncTopology},
 	{Type: ConditionSyncReplicationTopologySatisfied, Status: statusFalse, Reason: anyReason, Class: ClassWarning, Since: Minor131, Source: srcSyncTopology},
+
+	// ReplicasHealthy (1.31): False while a replica has diverged from the
+	// primary's timeline; the operator fences it until it is rebuilt.
+	{Type: ConditionReplicasHealthy, Status: statusTrue, Reason: anyReason, Class: ClassOK, Since: Minor131, Source: srcReplicasHealthy},
+	{Type: ConditionReplicasHealthy, Status: statusFalse, Reason: anyReason, Class: ClassWarning, Since: Minor131, Source: srcReplicasHealthy},
+
+	// NoPromotableInstance (1.31): True is the problem state; the operator
+	// removes the condition instead of setting it False.
+	{Type: ConditionNoPromotableInstance, Status: statusTrue, Reason: anyReason, Class: ClassCritical, Since: Minor131, Source: srcNoPromotable},
+	{Type: ConditionNoPromotableInstance, Status: statusFalse, Reason: anyReason, Class: ClassOK, Since: Minor131, Source: srcNoPromotable},
 
 	// cnpg.io/hibernation exists only while the annotation is "on".
 	{Type: ConditionHibernation, Status: statusTrue, Reason: anyReason, Class: ClassInactive, Since: Minor130, Source: srcHibernation},

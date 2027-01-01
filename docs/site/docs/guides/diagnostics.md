@@ -203,9 +203,11 @@ flowchart TB
 
 A claim mined from an operator's source is a claim about specific releases, so
 catalog rules carry version pins that state what was actually verified: CloudNativePG
-**1.30.0, 1.30.1 and 1.30.2**, the supported minor (pgToolBox supports CloudNativePG 1.30 and
-later). On any other release, 1.29 included, the pinned rules answer "does not
-apply". Versions are **observed, never configured**: CloudNativePG's
+**1.30.0 to 1.30.3 and 1.31.0** (pgToolBox supports CloudNativePG 1.30 and
+later). A few rules hold for one minor only, because the operator reports the state in
+one and not the other, or in other words. A pin covers a whole minor, so a later patch
+release of 1.30 or 1.31 is judged by the same rules before it is verified. On any other
+minor, 1.29 included, the pinned rules answer "does not apply". Versions are **observed, never configured**: CloudNativePG's
 from the operator image the instance pods run, PostgreSQL's from the Cluster status,
 the Barman Cloud plugin's from its sidecar image tag.
 
@@ -220,20 +222,19 @@ Some of the console's own knowledge expires on a calendar (an end-of-life rule):
 catalog's tests fail once that date passes, naming what to go and read.
 
 The Cluster phase is a free sentence, and a later CloudNativePG minor can keep a
-string while changing what it means. The phase table is verified at the 1.30.0 tag.
+string while changing what it means. The phase table is verified at every release above.
 Besides the phase constants it holds the two phases the operator writes as literals,
 `Not enough disk space` and `Instance Status Extraction Error: HTTP communication issue`,
 both critical.
-On any other minor the console detects (the planned 1.31, read at upstream main; a
-newer one; 1.29), a phase the table reads as healthy is shown as a warning with the
+On any other minor the console detects (a newer one; 1.29), a phase the table reads as healthy is shown as a warning with the
 reason "phase table not verified for CNPG 1.x", on the phase chip and in the
-verdict. When no CNPG version is detected, the phase is read against the 1.30
+verdict. When no CNPG version is detected, the phase is read against the 1.31
 table and a healthy one is capped the same way ("CNPG version not detected").
 Cluster conditions follow the same rule: an ok condition (`Ready=True`) of an
 unverified or undetected minor is shown as a warning with the reason; fork
 condition types rest on the fork pin, not the minor. Phases and conditions that
 are not healthy keep their colour, and a phase that is not in the table is shown
-as written, as a warning, naming the table it was read against (1.30 for an
+as written, as a warning, naming the table it was read against (1.31 for an
 undetected or unsupported minor).
 
 ## Backup schedule cadence

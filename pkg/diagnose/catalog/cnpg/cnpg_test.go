@@ -114,7 +114,13 @@ func TestSpansApplyPerRelease(t *testing.T) {
 		{"cnpg-invalid-definition", "1.29.2", diagnose.CheckNotApplicable},
 		{"cnpg-lease-preempted", "1.29.2", diagnose.CheckNotApplicable},
 		{"cnpg-unrecoverable", "1.27.5", diagnose.CheckNotApplicable},
-		{"cnpg-unrecoverable", "1.31.0", diagnose.CheckNotApplicable},
+		{"cnpg-unrecoverable", "1.31.0", diagnose.CheckClear},
+		{"cnpg-unrecoverable", "1.32.0", diagnose.CheckNotApplicable},
+		// "liveness probe failing" meant isolation on 1.30 only.
+		{"cnpg-liveness-isolation", "1.31.0", diagnose.CheckNotApplicable},
+		{"cnpg-primary-step-down", "1.30.3", diagnose.CheckNotApplicable},
+		{"cnpg-replica-diverged", "1.30.3", diagnose.CheckNotApplicable},
+		{"cnpg-replica-diverged", "1.31.0", diagnose.CheckClear},
 	}
 	for _, tc := range cases {
 		in := inputOn(tc.version)
@@ -150,6 +156,29 @@ func TestArchivingFailureFiresAcrossVerifiedReleases(t *testing.T) {
 		last := finding.Evidence[len(finding.Evidence)-1]
 		if !strings.Contains(last.Detail, version) {
 			t.Errorf("%s: the version fact the pin rests on is not quoted: %+v", version, finding.Evidence)
+		}
+	}
+}
+
+// TestThe131ConditionsProduceTheirFindings covers the conditions 1.31
+// added, and that none of them fires on 1.30.
+func TestThe131ConditionsProduceTheirFindings(t *testing.T) {
+	t.Parallel()
+	for rule, condition := range map[string]observe.Condition{
+		"cnpg-replica-diverged":          {Type: "ReplicasHealthy", Status: "False", Reason: "ReplicasDiverged", Message: "orders-2"},
+		"cnpg-no-promotable-instance":    {Type: "NoPromotableInstance", Status: "True", Reason: "OnlyDivergedInstances", Message: "orders-2"},
+		"cnpg-sync-topology-unsatisfied": {Type: "SyncReplicationTopologySatisfied", Status: "False", Reason: "TopologyNotExtracted", Message: "orders-2"},
+	} {
+		in := inputOn("1.31.0")
+		in.Cluster.Cluster.Conditions = []observe.Condition{condition}
+		finding := findingByID(t, diagnose.Run(in, Rules()...), rule)
+		if !strings.Contains(finding.Evidence[0].Detail, "orders-2") {
+			t.Errorf("%s does not quote the operator's message: %+v", rule, finding.Evidence[0])
+		}
+		old := inputOn("1.30.3")
+		old.Cluster.Cluster.Conditions = in.Cluster.Cluster.Conditions
+		if got := outcomeOf(t, diagnose.Run(old, Rules()...), rule).Outcome; got != diagnose.CheckNotApplicable {
+			t.Errorf("%s on 1.30.3 = %v, want does not apply", rule, got)
 		}
 	}
 }

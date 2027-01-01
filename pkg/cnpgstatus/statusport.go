@@ -39,7 +39,7 @@ const statusPortTLSFlag = "--status-port-tls"
 // without TLS: restart the instance") and never reads it over HTTP, which
 // would send the instance's status in clear. A nil Pod is false.
 //
-// On 1.31 (planned) the flag is gone and the port is always HTTPS; use
+// On 1.31 the flag is gone and the port is always HTTPS; use
 // StatusPortTLSForMinor when the minor is known.
 func StatusPortTLS(pod *corev1.Pod) bool {
 	if pod == nil {
@@ -54,7 +54,7 @@ func StatusPortTLS(pod *corev1.Pod) bool {
 	return false
 }
 
-// StatusPortTLSForMinor is StatusPortTLS with the planned 1.31 rule: an
+// StatusPortTLSForMinor is StatusPortTLS with the 1.31 rule: an
 // instance manager of 1.31 always serves HTTPS and no longer receives
 // the flag (upstream main 6595c4a86 "remove status-port-tls flag and
 // HTTP fallback": internal/cmd/manager/instance/run/cmd.go main:151-158
